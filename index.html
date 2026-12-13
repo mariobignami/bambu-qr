@@ -1,0 +1,1867 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="BambuQR — free QR Code generator and reader that runs entirely in your browser: Pix (BR Code), Wi-Fi, WhatsApp, vCard, links, batch generation, printable table cards and a Pix copy-and-paste decoder. Static codes that never expire.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2245%22%20height%3D%2245%22%20rx%3D%2212%22%20fill%3D%22%23074f52%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%227%22%20width%3D%226%22%20height%3D%2234%22%20rx%3D%223%22%20fill%3D%22%237ee2c8%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2217.5%22%20width%3D%226%22%20height%3D%222.4%22%20fill%3D%22%23074f52%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2228.5%22%20width%3D%226%22%20height%3D%222.4%22%20fill%3D%22%23074f52%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2210%22%20width%3D%229%22%20height%3D%229%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.6%22%2F%3E%3Crect%20x%3D%2222.2%22%20y%3D%2213.2%22%20width%3D%222.6%22%20height%3D%222.6%22%20fill%3D%22%23ffd166%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2210%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2223%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2223%22%20width%3D%209%22%20height%3D%209%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.6%22%2F%3E%3Crect%20x%3D%2231.2%20%22%20y%3D%2226.2%22%20width%3D%222.6%22%20height%3D%222.6%22%20fill%3D%22%23ffd166%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2234%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%237ee2c8%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2236%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+<title>BambuQR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#edf3f2; --surface:#ffffff; --surface2:#e2eeec; --ink:#10201e; --muted:#54706c;
+  --line:#cfdfdc; --accent:#0b7a75; --accent-ink:#ffffff; --accent-soft:#d7f0ec;
+  --code-bg:#0a1f1e; --code-ink:#b8ecdd; --warn-bg:#fdf3d7; --warn-ink:#7a5b00; --warn-line:#ecd27a;
+  --err-bg:#fde8e8; --err-ink:#9b1c1c; --err-line:#f3b8b8;
+  --ok:#0b7a4b; --shadow:0 1px 2px rgba(7,50,48,.06),0 8px 24px rgba(7,50,48,.07);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1211; --surface:#12201e; --surface2:#182a27; --ink:#e4f0ee; --muted:#8fa8a3;
+    --line:#223a36; --accent:#2fc4b8; --accent-ink:#06231f; --accent-soft:#143a35;
+    --code-bg:#06120f; --code-ink:#a9e8d8; --warn-bg:#2e270e; --warn-ink:#f2d06b; --warn-line:#5c4d16;
+    --err-bg:#331414; --err-ink:#f3a3a3; --err-line:#5f2626;
+    --ok:#3ecf8e; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+header{
+  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.header-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;letter-spacing:-.01em;background:none;border:0;padding:4px 0;color:var(--ink)}
+.brand .qr{color:var(--accent)}
+.brand svg{flex:none}
+.header-spacer{flex:1}
+.lang-switch{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.lang-switch button{border:0;background:none;padding:7px 13px;min-height:36px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.lang-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.hero{padding:40px 0 6px;text-align:center}
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.hero h1 .hl{color:var(--accent)}
+.hero p{margin:0 auto;max-width:640px;color:var(--muted);font-size:1.02rem}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 4px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:5px 13px;font-size:.84rem;font-weight:600}
+@media (prefers-color-scheme:dark){.badge{color:var(--accent)}}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:26px 0 22px}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;min-height:42px;font-weight:600;font-size:.93rem;color:var(--muted)}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.view{display:none;padding-bottom:64px}
+.view.active{display:block}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.panel + .panel{margin-top:14px}
+label.f-label{display:block;font-weight:600;font-size:.88rem;margin:0 0 7px}
+.hint{color:var(--muted);font-size:.85rem;margin:6px 0 0}
+textarea.ta,input.in,select.in{
+  width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);
+  padding:11px 13px;outline:none;font-size:.95rem;min-height:44px;
+}
+textarea.ta{min-height:96px;resize:vertical;line-height:1.55}
+textarea.ta:focus,input.in:focus,select.in:focus{border-color:var(--accent)}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:9px;font-weight:500;font-size:.92rem;min-height:40px;cursor:pointer}
+.check input{width:19px;height:19px;accent-color:var(--accent);flex:none}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:9px 17px;
+  min-height:42px;font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;gap:7px;color:var(--ink);
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--err-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:active{transform:translateY(1px)}
+.copy-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;min-height:36px;font-size:.82rem;font-weight:600;color:var(--muted);flex:none;white-space:nowrap}
+.copy-btn.done{color:var(--ok);border-color:var(--ok)}
+
+/* create layout */
+.create-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media (max-width:860px){.create-grid{grid-template-columns:1fr}}
+.type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin-bottom:16px}
+.type-btn{
+  border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 6px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:600;font-size:.82rem;color:var(--muted);
+  min-height:76px;box-shadow:var(--shadow);
+}
+.type-btn svg{color:var(--accent)}
+.type-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.preview-panel{position:sticky;top:76px}
+@media (max-width:860px){.preview-panel{position:static}}
+.qr-stage{display:flex;align-items:center;justify-content:center;background:var(--surface2);border-radius:12px;padding:18px;min-height:300px}
+.qr-stage canvas{width:min(280px,100%);height:auto;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.14);background:#fff}
+.qr-empty{color:var(--muted);text-align:center;font-size:.93rem;max-width:240px}
+.payload-box{margin-top:14px}
+.payload-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.payload-head .f-label{margin:0}
+pre.payload{
+  margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;
+  font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.55;
+  white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto;
+}
+.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.color-field{display:flex;align-items:center;gap:9px}
+.color-field input[type="color"]{width:46px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px;cursor:pointer;flex:none}
+.color-field input[type="text"]{flex:1;min-width:0}
+.warn{margin-top:12px;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:10px;padding:10px 13px;font-size:.88rem;display:none}
+.warn.show{display:block}
+.err{background:var(--err-bg);color:var(--err-ink);border:1px solid var(--err-line);border-radius:10px;padding:10px 13px;font-size:.9rem;margin-top:12px;display:none}
+.err.show{display:block}
+.ok-note{background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent);border-radius:10px;padding:10px 13px;font-size:.9rem;margin-top:12px;display:none}
+.ok-note.show{display:block}
+
+/* reader */
+.reader-stage{position:relative;background:#000;border-radius:12px;overflow:hidden;display:none;max-width:520px;margin:0 auto}
+.reader-stage.show{display:block}
+.reader-stage video{width:100%;display:block;max-height:60vh;object-fit:cover}
+.reader-frame{position:absolute;inset:16%;border:3px solid rgba(255,255,255,.85);border-radius:16px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.drop-zone{
+  border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);
+  cursor:pointer;min-height:44px;
+}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--accent);color:var(--ink)}
+.result-text{font-size:1rem;word-break:break-all;background:var(--surface2);border-radius:10px;padding:13px 15px;margin-top:12px;white-space:pre-wrap}
+
+/* pix decoder */
+table.kv{width:100%;border-collapse:collapse;margin-top:6px}
+table.kv th,table.kv td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:top}
+table.kv th{color:var(--muted);font-weight:600;width:38%}
+table.kv td{word-break:break-all}
+.crc-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 13px;font-weight:700;font-size:.86rem}
+.crc-badge.ok{background:var(--accent-soft);color:var(--ok)}
+.crc-badge.bad{background:var(--err-bg);color:var(--err-ink)}
+
+/* batch */
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.batch-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.batch-item canvas{width:100%;height:auto;border-radius:6px;background:#fff}
+.batch-item .b-name{font-weight:600;font-size:.86rem;margin-top:8px;word-break:break-all}
+.batch-item .b-content{color:var(--muted);font-size:.76rem;word-break:break-all;max-height:2.6em;overflow:hidden}
+
+/* cards */
+.sheet{display:grid;gap:14px;margin-top:16px}
+.sheet.cols2{grid-template-columns:1fr 1fr}
+.sheet.cols3{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:640px){.sheet.cols3{grid-template-columns:1fr 1fr}}
+.table-card{
+  background:#fff;color:#10201e;border:1.5px dashed #9db8b3;border-radius:14px;padding:20px 16px;text-align:center;
+}
+.table-card h3{margin:0 0 2px;font-size:1.15rem}
+.table-card .tc-sub{color:#54706c;font-size:.88rem;margin:0 0 12px}
+.table-card canvas{width:min(190px,80%);height:auto}
+.table-card .tc-line{font-weight:600;margin-top:10px;word-break:break-all}
+.table-card .tc-hint{color:#54706c;font-size:.84rem;margin-top:4px}
+
+/* history */
+.hist-item{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.hist-item + .hist-item{margin-top:10px}
+.hist-item canvas{width:64px;height:64px;flex:none;border-radius:6px;background:#fff}
+.hist-meta{flex:1 1 170px;min-width:0}
+@media (max-width:640px){.hist-actions{flex:1 1 100%}}
+.hist-meta .h-label{font-weight:600;word-break:break-all}
+.hist-meta .h-sub{color:var(--muted);font-size:.83rem}
+.hist-actions{display:flex;gap:7px;flex-wrap:wrap}
+.empty-state{text-align:center;color:var(--muted);padding:44px 16px}
+
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.88rem;text-align:center}
+footer a{color:var(--accent);font-weight:600;text-decoration:none;padding:6px 2px;display:inline-block}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 20px;font-weight:600;font-size:.9rem;
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:50;max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media print{
+  header,.hero,.tabs,footer,.no-print{display:none !important}
+  body{background:#fff;padding:0}
+  .view{display:none !important;padding:0}
+  #view-cards{display:block !important}
+  #view-cards .panel{border:0;box-shadow:none;padding:0}
+  .sheet{gap:10mm;margin:0}
+  .table-card{break-inside:avoid;border:1px dashed #999}
+  @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <button class="brand" id="brandBtn" aria-label="BambuQR">
+      <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#074f52"/><rect x="7" y="7" width="6" height="34" rx="3" fill="#7ee2c8"/><rect x="7" y="17.5" width="6" height="2.4" fill="#074f52"/><rect x="7" y="28.5" width="6" height="2.4" fill="#074f52"/><rect x="19" y="10" width="9" height="9" rx="2" fill="none" stroke="#ffffff" stroke-width="2.6"/><rect x="22.2" y="13.2" width="2.6" height="2.6" fill="#ffd166"/><rect x="32" y="10" width="5" height="5" fill="#ffffff"/><rect x="19" y="23" width="5" height="5" fill="#ffffff"/><rect x="28" y="23" width="9" height="9" rx="2" fill="none" stroke="#ffffff" stroke-width="2.6"/><rect x="31.2" y="26.2" width="2.6" height="2.6" fill="#ffd166"/><rect x="19" y="34" width="5" height="5" fill="#7ee2c8"/><rect x="36" y="36" width="5" height="5" fill="#ffffff"/></svg>
+      <span>Bambu<span class="qr">QR</span></span>
+    </button>
+    <div class="header-spacer"></div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button data-lang="pt" aria-pressed="true">PT</button>
+      <button data-lang="en" aria-pressed="false">EN</button>
+      <button data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1 data-i18n-html="hero_title"></h1>
+    <p data-i18n="hero_sub"></p>
+    <div class="badges">
+      <span class="badge" data-i18n="badge_static"></span>
+      <span class="badge" data-i18n="badge_noexpire"></span>
+      <span class="badge" data-i18n="badge_private"></span>
+      <span class="badge" data-i18n="badge_free"></span>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-view="create" aria-pressed="true" data-i18n="tab_create"></button>
+    <button class="tab" data-view="read" aria-pressed="false" data-i18n="tab_read"></button>
+    <button class="tab" data-view="pix" aria-pressed="false" data-i18n="tab_pix"></button>
+    <button class="tab" data-view="batch" aria-pressed="false" data-i18n="tab_batch"></button>
+    <button class="tab" data-view="cards" aria-pressed="false" data-i18n="tab_cards"></button>
+    <button class="tab" data-view="history" aria-pressed="false" data-i18n="tab_history"></button>
+  </nav>
+
+  <!-- CREATE -->
+  <section class="view active" id="view-create">
+    <div class="create-grid">
+      <div>
+        <div class="type-grid" id="typeGrid"></div>
+        <div class="panel">
+          <h2 id="formTitle" style="margin:0 0 4px;font-size:1.2rem"></h2>
+          <p class="hint" id="formDesc" style="margin:0 0 16px"></p>
+          <div id="formFields"></div>
+        </div>
+      </div>
+      <div class="panel preview-panel">
+        <div class="qr-stage" id="qrStage">
+          <canvas id="qrCanvas" width="640" height="640"></canvas>
+          <div class="qr-empty" id="qrEmpty" style="display:none" data-i18n="qr_empty"></div>
+        </div>
+        <div class="warn" id="contrastWarn" data-i18n="contrast_warn"></div>
+        <div class="err" id="qrError"></div>
+
+        <div class="style-grid">
+          <div>
+            <label class="f-label" data-i18n="style_fg"></label>
+            <div class="color-field">
+              <input type="color" id="fgColor" value="#0b3d3a" aria-label="QR color">
+              <input type="text" class="in mono" id="fgHex" value="#0b3d3a" maxlength="7" spellcheck="false">
+            </div>
+          </div>
+          <div>
+            <label class="f-label" data-i18n="style_bg"></label>
+            <div class="color-field">
+              <input type="color" id="bgColor" value="#ffffff" aria-label="Background color">
+              <input type="text" class="in mono" id="bgHex" value="#ffffff" maxlength="7" spellcheck="false">
+            </div>
+          </div>
+          <div>
+            <label class="check"><input type="checkbox" id="gradToggle"><span data-i18n="style_gradient"></span></label>
+            <div class="color-field" id="gradRow" style="display:none">
+              <input type="color" id="gradColor" value="#0b7a75" aria-label="Gradient color">
+              <input type="text" class="in mono" id="gradHex" value="#0b7a75" maxlength="7" spellcheck="false">
+            </div>
+          </div>
+          <div>
+            <label class="f-label" data-i18n="style_size"></label>
+            <select class="in" id="sizeSelect">
+              <option value="512">512 px</option>
+              <option value="1024" selected>1024 px</option>
+              <option value="2048">2048 px</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="logoBtn" data-i18n="style_logo"></button>
+          <button class="btn" id="logoRemove" style="display:none" data-i18n="style_logo_remove"></button>
+          <input type="file" id="logoInput" accept="image/*" hidden>
+        </div>
+        <p class="hint" data-i18n="style_logo_hint"></p>
+
+        <div class="btn-row">
+          <button class="btn primary" id="dlPng">PNG</button>
+          <button class="btn" id="dlSvg">SVG</button>
+          <button class="btn" id="dlPdf">PDF</button>
+          <button class="btn" id="saveHist" data-i18n="save_history"></button>
+        </div>
+
+        <div class="payload-box">
+          <div class="payload-head">
+            <label class="f-label" id="payloadLabel" data-i18n="payload_label"></label>
+            <button class="copy-btn" id="copyPayload" data-i18n="copy"></button>
+          </div>
+          <pre class="payload" id="payloadText"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- READ -->
+  <section class="view" id="view-read">
+    <div class="panel">
+      <h2 style="margin:0 0 4px;font-size:1.2rem" data-i18n="read_title"></h2>
+      <p class="hint" style="margin:0 0 16px" data-i18n="read_desc"></p>
+      <div class="reader-stage" id="readerStage">
+        <video id="readerVideo" playsinline muted></video>
+        <div class="reader-frame"></div>
+      </div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn primary" id="camStart" data-i18n="read_camera"></button>
+        <button class="btn" id="camStop" style="display:none" data-i18n="read_stop"></button>
+      </div>
+      <div class="err" id="readError"></div>
+      <div style="margin-top:18px">
+        <div class="drop-zone" id="dropZone" role="button" tabindex="0">
+          <div data-i18n="read_upload"></div>
+          <div class="hint" data-i18n="read_upload_hint"></div>
+        </div>
+        <input type="file" id="readInput" accept="image/*" hidden>
+      </div>
+      <div id="readResult" style="display:none">
+        <label class="f-label" style="margin-top:18px" data-i18n="read_result"></label>
+        <div class="result-text mono" id="readResultText"></div>
+        <div class="btn-row">
+          <button class="btn" id="readCopy" data-i18n="copy"></button>
+          <a class="btn primary" id="readOpen" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none" data-i18n="read_open"></a>
+          <button class="btn" id="readPix" style="display:none" data-i18n="read_decode_pix"></button>
+          <button class="btn" id="readAgain" data-i18n="read_again"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIX DECODER -->
+  <section class="view" id="view-pix">
+    <div class="panel">
+      <h2 style="margin:0 0 4px;font-size:1.2rem" data-i18n="pixdec_title"></h2>
+      <p class="hint" style="margin:0 0 16px" data-i18n="pixdec_desc"></p>
+      <label class="f-label" data-i18n="pixdec_label"></label>
+      <textarea class="ta mono" id="pixInput" spellcheck="false" data-i18n-ph="pixdec_ph"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="pixDecode" data-i18n="pixdec_btn"></button>
+        <button class="btn" id="pixExample" data-i18n="pixdec_example"></button>
+      </div>
+      <div class="err" id="pixError"></div>
+      <div id="pixResult" style="display:none">
+        <div style="margin-top:16px"><span class="crc-badge" id="pixCrcBadge"></span></div>
+        <table class="kv" id="pixTable"></table>
+        <div class="btn-row">
+          <button class="btn" id="pixToQr" data-i18n="pixdec_to_qr"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATCH -->
+  <section class="view" id="view-batch">
+    <div class="panel">
+      <h2 style="margin:0 0 4px;font-size:1.2rem" data-i18n="batch_title"></h2>
+      <p class="hint" style="margin:0 0 16px" data-i18n="batch_desc"></p>
+      <label class="f-label" data-i18n="batch_label"></label>
+      <textarea class="ta mono" id="batchInput" spellcheck="false" style="min-height:170px" data-i18n-ph="batch_ph"></textarea>
+      <div class="row2" style="margin-top:14px">
+        <div>
+          <label class="f-label" data-i18n="style_fg"></label>
+          <div class="color-field">
+            <input type="color" id="batchFg" value="#0b3d3a" aria-label="Batch QR color">
+            <input type="text" class="in mono" id="batchFgHex" value="#0b3d3a" maxlength="7" spellcheck="false">
+          </div>
+        </div>
+        <div>
+          <label class="f-label" data-i18n="style_size"></label>
+          <select class="in" id="batchSize">
+            <option value="512">512 px</option>
+            <option value="1024" selected>1024 px</option>
+            <option value="2048">2048 px</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="batchGen" data-i18n="batch_gen"></button>
+        <button class="btn" id="batchZip" disabled data-i18n="batch_zip"></button>
+      </div>
+      <div class="err" id="batchError"></div>
+      <p class="hint" id="batchStatus"></p>
+      <div class="batch-grid" id="batchGrid"></div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="view" id="view-cards">
+    <div class="panel">
+      <div class="no-print">
+        <h2 style="margin:0 0 4px;font-size:1.2rem" data-i18n="cards_title"></h2>
+        <p class="hint" style="margin:0 0 16px" data-i18n="cards_desc"></p>
+        <div class="row2">
+          <div class="field">
+            <label class="f-label" data-i18n="cards_type"></label>
+            <select class="in" id="cardType">
+              <option value="wifi" data-i18n="type_wifi"></option>
+              <option value="pix" data-i18n="type_pix"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="f-label" data-i18n="cards_copies"></label>
+            <select class="in" id="cardCopies">
+              <option value="4">4</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+        </div>
+        <div id="cardFields"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="cardPrint" data-i18n="cards_print"></button>
+        </div>
+        <p class="hint" data-i18n="cards_print_hint"></p>
+        <div class="err" id="cardError"></div>
+      </div>
+      <div class="sheet cols2" id="cardSheet"></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="view-history">
+    <div class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:1.2rem" data-i18n="hist_title"></h2>
+          <p class="hint" style="margin:0" data-i18n="hist_desc"></p>
+        </div>
+        <button class="btn danger" id="histClear" data-i18n="hist_clear"></button>
+      </div>
+      <div id="histList" style="margin-top:16px"></div>
+      <div class="empty-state" id="histEmpty" data-i18n="hist_empty"></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div data-i18n="footer_note"></div>
+  <div style="margin-top:8px">
+    <a href="https://mariobignami.github.io/bambupdf/" target="_blank" rel="noopener">BambuPDF</a> ·
+    <a href="https://mariobignami.github.io/bambu-dev/" target="_blank" rel="noopener">BambuDev</a> ·
+    <a href="https://mariobignami.github.io/bambu-calc/" target="_blank" rel="noopener">BambuCalc</a>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map</script>
+<script>
+'use strict';
+/* ================= i18n ================= */
+var I18N = {
+pt:{
+  hero_title:'Gerador e leitor de <span class="hl">QR Code</span> grátis',
+  hero_sub:'Crie QR Code de Pix, Wi-Fi, WhatsApp, contato, link e muito mais. Leia pela câmera, gere em lote e imprima cartão de mesa. Tudo no seu navegador.',
+  badge_static:'Códigos estáticos', badge_noexpire:'Nunca expiram', badge_private:'Nada sai do seu aparelho', badge_free:'Grátis, sem cadastro',
+  tab_create:'Criar', tab_read:'Ler QR', tab_pix:'Decodificar Pix', tab_batch:'Em lote', tab_cards:'Cartões p/ imprimir', tab_history:'Histórico',
+  type_link:'Link / texto', type_pix:'Pix', type_wifi:'Wi-Fi', type_whats:'WhatsApp', type_vcard:'Contato', type_email:'E-mail',
+  type_phone:'Telefone / SMS', type_geo:'Localização', type_event:'Evento', type_social:'Redes sociais',
+  desc_link:'Cole um link ou qualquer texto. Quem escanear abre o link ou lê o texto.',
+  desc_pix:'Pix estático no padrão BR Code do Banco Central, com o copia e cola junto. Confira a chave antes de divulgar.',
+  desc_wifi:'Quem escanear entra na sua rede Wi-Fi sem digitar a senha.',
+  desc_whats:'Abre a conversa no WhatsApp já com a mensagem preenchida.',
+  desc_vcard:'Cartão de contato: quem escanear salva nome, telefone e e-mail na agenda.',
+  desc_email:'Abre o app de e-mail com destinatário, assunto e mensagem prontos.',
+  desc_phone:'Liga para o número ou abre um SMS já preenchido.',
+  desc_geo:'Abre o mapa no ponto indicado.',
+  desc_event:'Adiciona o evento na agenda de quem escanear.',
+  desc_social:'Link direto para o seu perfil na rede social.',
+  f_content:'Link ou texto', f_content_ph:'https://exemplo.com.br',
+  f_pix_key:'Chave Pix', f_pix_key_ph:'CPF, CNPJ, e-mail, telefone ou chave aleatória',
+  f_pix_name:'Nome do recebedor', f_pix_name_ph:'Ex.: Padaria Exemplo',
+  f_pix_city:'Cidade', f_pix_city_ph:'Ex.: São Paulo',
+  f_pix_amount:'Valor (opcional)', f_pix_amount_ph:'Ex.: 25,90 — vazio = pagador escolhe',
+  f_pix_txid:'Identificador (opcional)', f_pix_txid_ph:'Ex.: PEDIDO1234 — letras e números',
+  pix_hint:'Nome e cidade entram sem acento, como pede o padrão do Banco Central (máx. 25 e 15 caracteres).',
+  f_ssid:'Nome da rede (SSID)', f_ssid_ph:'Ex.: MinhaRede',
+  f_wifi_pass:'Senha', f_wifi_pass_ph:'Senha do Wi-Fi',
+  f_wifi_sec:'Segurança', f_wifi_hidden:'Rede oculta',
+  f_phone:'Telefone (com DDD)', f_phone_ph:'Ex.: 11 99999-9999',
+  f_msg:'Mensagem (opcional)', f_msg_ph:'Ex.: Olá! Vim pelo QR Code.',
+  f_name:'Nome completo', f_name_ph:'Ex.: Maria Silva',
+  f_email:'E-mail', f_org:'Empresa (opcional)', f_job:'Cargo (opcional)', f_url:'Site (opcional)', f_address:'Endereço (opcional)',
+  f_email_to:'Para', f_email_subject:'Assunto (opcional)', f_email_body:'Mensagem (opcional)',
+  f_phone_mode:'Ação', mode_call:'Ligar', mode_sms:'Enviar SMS',
+  f_lat:'Latitude', f_lng:'Longitude', f_geo_label:'Nome do lugar (opcional)', f_geo_label_ph:'Ex.: Minha loja',
+  geo_btn:'Usar minha localização atual', geo_error:'Não consegui obter sua localização. Confira a permissão do navegador.',
+  f_event_title:'Título do evento', f_event_title_ph:'Ex.: Aniversário da Ana',
+  f_event_start:'Início', f_event_end:'Fim', f_event_loc:'Local (opcional)', f_event_desc:'Descrição (opcional)',
+  f_platform:'Rede social', f_user:'Usuário ou link do perfil', f_user_ph:'Ex.: @seuusuario',
+  optional:'opcional',
+  qr_empty:'Preencha os campos ao lado e o QR Code aparece aqui, na hora.',
+  contrast_warn:'Atenção: as cores estão parecidas demais e alguns leitores podem não conseguir escanear. Use cor escura no código e fundo claro.',
+  qr_too_big:'O conteúdo ficou grande demais para um QR Code. Encurte o texto e tente de novo.',
+  style_fg:'Cor do código', style_bg:'Cor do fundo', style_gradient:'Degradê', style_size:'Tamanho do arquivo',
+  style_logo:'Adicionar logo no centro', style_logo_remove:'Remover logo',
+  style_logo_hint:'Com logo, o código usa correção de erro máxima. Teste a leitura antes de imprimir.',
+  save_history:'Salvar no histórico', saved_history:'Salvo no histórico',
+  payload_label:'Conteúdo do código', payload_pix:'Pix copia e cola', copy:'Copiar', copied:'Copiado!',
+  downloaded:'Arquivo baixado',
+  read_title:'Ler um QR Code', read_desc:'Aponte a câmera para o código ou envie uma imagem que tenha um QR Code. A leitura acontece no seu aparelho.',
+  read_camera:'Abrir câmera', read_stop:'Parar câmera',
+  read_upload:'Toque para enviar uma imagem', read_upload_hint:'ou arraste a imagem para cá',
+  read_result:'Conteúdo lido', read_open:'Abrir link', read_decode_pix:'Decodificar este Pix', read_again:'Ler outro',
+  read_notfound:'Nenhum QR Code encontrado nessa imagem. Tente uma imagem mais nítida e de frente.',
+  read_cam_error:'Não consegui abrir a câmera. Confira a permissão do navegador ou envie uma imagem.',
+  read_lib_error:'O leitor não carregou. Confira sua conexão e recarregue a página.',
+  pixdec_title:'Decodificador de Pix copia e cola',
+  pixdec_desc:'Cole um código Pix copia e cola para ver a chave, o recebedor, a cidade, o valor e se o código de verificação (CRC) confere. Útil para conferir antes de pagar.',
+  pixdec_label:'Código Pix copia e cola', pixdec_ph:'00020126...',
+  pixdec_btn:'Decodificar', pixdec_example:'Ver um exemplo',
+  pixdec_error:'Esse texto não parece um Pix copia e cola válido. Confira se copiou o código inteiro.',
+  pixdec_to_qr:'Gerar QR Code deste código',
+  crc_ok:'CRC confere — código íntegro', crc_bad:'CRC NÃO confere — código alterado ou incompleto. Não pague.',
+  kv_key:'Chave Pix', kv_name:'Recebedor', kv_city:'Cidade', kv_amount:'Valor', kv_txid:'Identificador',
+  kv_desc:'Descrição', kv_url:'URL de cobrança (Pix dinâmico)', kv_type:'Tipo',
+  kv_static:'Pix estático', kv_dynamic:'Pix dinâmico', kv_free_amount:'Pagador escolhe o valor',
+  batch_title:'Gerar vários de uma vez',
+  batch_desc:'Um código por linha. Para nomear cada arquivo, use nome;conteúdo. Baixe todos juntos num ZIP.',
+  batch_label:'Lista de links ou textos', batch_ph:'loja;https://exemplo.com.br/loja\ncardapio;https://exemplo.com.br/cardapio\nhttps://exemplo.com.br/contato',
+  batch_gen:'Gerar códigos', batch_zip:'Baixar ZIP com todos',
+  batch_empty:'Cole pelo menos uma linha para gerar.',
+  batch_done:'{n} código(s) gerado(s).', batch_zipping:'Preparando o ZIP...', batch_zip_error:'Não consegui montar o ZIP. Confira a conexão e tente de novo.',
+  batch_too_many:'Máximo de 200 códigos por vez. As linhas extras foram ignoradas.',
+  cards_title:'Cartão de mesa para imprimir',
+  cards_desc:'Folha A4 com vários cartões iguais de Wi-Fi ou Pix, prontos para recortar e deixar no balcão ou na mesa.',
+  cards_type:'Tipo de cartão', cards_copies:'Cartões por folha',
+  cards_print:'Baixar folha em PDF (A4)', cards_print_hint:'Baixe o PDF e imprima em folha A4, ou imprima esta página pelo navegador (Ctrl+P) que só os cartões saem.',
+  f_card_title:'Nome da loja ou do local', f_card_title_ph:'Ex.: Café Central',
+  f_card_sub:'Texto abaixo do nome (opcional)', f_card_sub_ph:'Ex.: Aponte a câmera e conecte',
+  card_wifi_line:'Rede: {ssid}', card_wifi_pass:'Senha: {pass}',
+  card_pix_line:'Pague com Pix', card_scan:'Aponte a câmera do celular',
+  hist_title:'Histórico', hist_desc:'Códigos que você salvou ou baixou, guardados só neste navegador.',
+  hist_clear:'Apagar tudo', hist_empty:'Nada por aqui ainda. Gere um código e toque em "Salvar no histórico" ou baixe o arquivo.',
+  hist_open:'Reabrir', hist_png:'Baixar PNG', hist_delete:'Apagar',
+  hist_cleared:'Histórico apagado',
+  footer_note:'BambuQR — códigos estáticos, gerados e lidos no seu navegador. Nenhum dado é enviado para servidor.'
+},
+en:{
+  hero_title:'Free <span class="hl">QR Code</span> generator and reader',
+  hero_sub:'Create QR Codes for Pix, Wi-Fi, WhatsApp, contacts, links and more. Scan with your camera, generate in batch and print table cards. All in your browser.',
+  badge_static:'Static codes', badge_noexpire:'Never expire', badge_private:'Nothing leaves your device', badge_free:'Free, no sign-up',
+  tab_create:'Create', tab_read:'Scan QR', tab_pix:'Decode Pix', tab_batch:'Batch', tab_cards:'Printable cards', tab_history:'History',
+  type_link:'Link / text', type_pix:'Pix', type_wifi:'Wi-Fi', type_whats:'WhatsApp', type_vcard:'Contact', type_email:'Email',
+  type_phone:'Phone / SMS', type_geo:'Location', type_event:'Event', type_social:'Social media',
+  desc_link:'Paste a link or any text. Whoever scans it opens the link or reads the text.',
+  desc_pix:'Static Pix in the Brazilian Central Bank BR Code standard, with the copy-and-paste code included. Double-check the key before sharing.',
+  desc_wifi:'Whoever scans it joins your Wi-Fi network without typing the password.',
+  desc_whats:'Opens the WhatsApp chat with the message already filled in.',
+  desc_vcard:'Contact card: whoever scans it saves the name, phone and email to their address book.',
+  desc_email:'Opens the email app with recipient, subject and message ready.',
+  desc_phone:'Calls the number or opens a pre-filled SMS.',
+  desc_geo:'Opens the map at the chosen spot.',
+  desc_event:'Adds the event to the calendar of whoever scans it.',
+  desc_social:'Direct link to your social media profile.',
+  f_content:'Link or text', f_content_ph:'https://example.com',
+  f_pix_key:'Pix key', f_pix_key_ph:'CPF, CNPJ, email, phone or random key',
+  f_pix_name:'Receiver name', f_pix_name_ph:'E.g.: Padaria Exemplo',
+  f_pix_city:'City', f_pix_city_ph:'E.g.: São Paulo',
+  f_pix_amount:'Amount (optional)', f_pix_amount_ph:'E.g.: 25.90 — empty = payer chooses',
+  f_pix_txid:'Identifier (optional)', f_pix_txid_ph:'E.g.: ORDER1234 — letters and numbers',
+  pix_hint:'Name and city are written without accents, as the Central Bank standard requires (max. 25 and 15 characters).',
+  f_ssid:'Network name (SSID)', f_ssid_ph:'E.g.: MyNetwork',
+  f_wifi_pass:'Password', f_wifi_pass_ph:'Wi-Fi password',
+  f_wifi_sec:'Security', f_wifi_hidden:'Hidden network',
+  f_phone:'Phone (with area code)', f_phone_ph:'E.g.: 11 99999-9999',
+  f_msg:'Message (optional)', f_msg_ph:'E.g.: Hi! I came from the QR Code.',
+  f_name:'Full name', f_name_ph:'E.g.: Maria Silva',
+  f_email:'Email', f_org:'Company (optional)', f_job:'Job title (optional)', f_url:'Website (optional)', f_address:'Address (optional)',
+  f_email_to:'To', f_email_subject:'Subject (optional)', f_email_body:'Message (optional)',
+  f_phone_mode:'Action', mode_call:'Call', mode_sms:'Send SMS',
+  f_lat:'Latitude', f_lng:'Longitude', f_geo_label:'Place name (optional)', f_geo_label_ph:'E.g.: My shop',
+  geo_btn:'Use my current location', geo_error:'Could not get your location. Check the browser permission.',
+  f_event_title:'Event title', f_event_title_ph:'E.g.: Ana\'s birthday',
+  f_event_start:'Starts', f_event_end:'Ends', f_event_loc:'Location (optional)', f_event_desc:'Description (optional)',
+  f_platform:'Social network', f_user:'Username or profile link', f_user_ph:'E.g.: @yourusername',
+  optional:'optional',
+  qr_empty:'Fill in the fields and the QR Code appears here right away.',
+  contrast_warn:'Careful: the colors are too similar and some scanners may fail to read it. Use a dark code on a light background.',
+  qr_too_big:'The content is too large for a QR Code. Shorten the text and try again.',
+  style_fg:'Code color', style_bg:'Background color', style_gradient:'Gradient', style_size:'File size',
+  style_logo:'Add a logo in the center', style_logo_remove:'Remove logo',
+  style_logo_hint:'With a logo, the code uses maximum error correction. Test scanning before printing.',
+  save_history:'Save to history', saved_history:'Saved to history',
+  payload_label:'Code content', payload_pix:'Pix copy and paste', copy:'Copy', copied:'Copied!',
+  downloaded:'File downloaded',
+  read_title:'Scan a QR Code', read_desc:'Point your camera at the code or upload an image containing a QR Code. Scanning happens on your device.',
+  read_camera:'Open camera', read_stop:'Stop camera',
+  read_upload:'Tap to upload an image', read_upload_hint:'or drag the image here',
+  read_result:'Scanned content', read_open:'Open link', read_decode_pix:'Decode this Pix', read_again:'Scan another',
+  read_notfound:'No QR Code found in that image. Try a sharper, straight-on image.',
+  read_cam_error:'Could not open the camera. Check the browser permission or upload an image.',
+  read_lib_error:'The scanner did not load. Check your connection and reload the page.',
+  pixdec_title:'Pix copy-and-paste decoder',
+  pixdec_desc:'Paste a Pix copy-and-paste code to see the key, receiver, city, amount and whether the verification code (CRC) checks out. Handy to verify before paying.',
+  pixdec_label:'Pix copy-and-paste code', pixdec_ph:'00020126...',
+  pixdec_btn:'Decode', pixdec_example:'See an example',
+  pixdec_error:'That text does not look like a valid Pix copy-and-paste code. Make sure you copied the whole code.',
+  pixdec_to_qr:'Generate a QR Code from this code',
+  crc_ok:'CRC checks out — code is intact', crc_bad:'CRC does NOT check out — code changed or incomplete. Do not pay.',
+  kv_key:'Pix key', kv_name:'Receiver', kv_city:'City', kv_amount:'Amount', kv_txid:'Identifier',
+  kv_desc:'Description', kv_url:'Charge URL (dynamic Pix)', kv_type:'Type',
+  kv_static:'Static Pix', kv_dynamic:'Dynamic Pix', kv_free_amount:'Payer chooses the amount',
+  batch_title:'Generate many at once',
+  batch_desc:'One code per line. To name each file, use name;content. Download them all together in a ZIP.',
+  batch_label:'List of links or texts', batch_ph:'shop;https://example.com/shop\nmenu;https://example.com/menu\nhttps://example.com/contact',
+  batch_gen:'Generate codes', batch_zip:'Download ZIP with all',
+  batch_empty:'Paste at least one line to generate.',
+  batch_done:'{n} code(s) generated.', batch_zipping:'Preparing the ZIP...', batch_zip_error:'Could not build the ZIP. Check your connection and try again.',
+  batch_too_many:'Maximum of 200 codes at a time. Extra lines were ignored.',
+  cards_title:'Printable table card',
+  cards_desc:'An A4 sheet with several identical Wi-Fi or Pix cards, ready to cut out and leave on the counter or table.',
+  cards_type:'Card type', cards_copies:'Cards per sheet',
+  cards_print:'Download sheet as PDF (A4)', cards_print_hint:'Download the PDF and print it on A4 paper, or print this page from your browser (Ctrl+P) and only the cards come out.',
+  f_card_title:'Shop or place name', f_card_title_ph:'E.g.: Café Central',
+  f_card_sub:'Text under the name (optional)', f_card_sub_ph:'E.g.: Point your camera and connect',
+  card_wifi_line:'Network: {ssid}', card_wifi_pass:'Password: {pass}',
+  card_pix_line:'Pay with Pix', card_scan:'Point your phone camera',
+  hist_title:'History', hist_desc:'Codes you saved or downloaded, kept only in this browser.',
+  hist_clear:'Delete all', hist_empty:'Nothing here yet. Generate a code and tap "Save to history" or download the file.',
+  hist_open:'Reopen', hist_png:'Download PNG', hist_delete:'Delete',
+  hist_cleared:'History cleared',
+  footer_note:'BambuQR — static codes, generated and scanned in your browser. No data is sent to any server.'
+},
+es:{
+  hero_title:'Generador y lector de <span class="hl">códigos QR</span> gratis',
+  hero_sub:'Crea códigos QR de Pix, Wi-Fi, WhatsApp, contacto, enlace y mucho más. Lee con la cámara, genera en lote e imprime tarjetas de mesa. Todo en tu navegador.',
+  badge_static:'Códigos estáticos', badge_noexpire:'Nunca caducan', badge_private:'Nada sale de tu dispositivo', badge_free:'Gratis, sin registro',
+  tab_create:'Crear', tab_read:'Leer QR', tab_pix:'Decodificar Pix', tab_batch:'En lote', tab_cards:'Tarjetas p/ imprimir', tab_history:'Historial',
+  type_link:'Enlace / texto', type_pix:'Pix', type_wifi:'Wi-Fi', type_whats:'WhatsApp', type_vcard:'Contacto', type_email:'Correo',
+  type_phone:'Teléfono / SMS', type_geo:'Ubicación', type_event:'Evento', type_social:'Redes sociales',
+  desc_link:'Pega un enlace o cualquier texto. Quien lo escanee abre el enlace o lee el texto.',
+  desc_pix:'Pix estático en el estándar BR Code del Banco Central de Brasil, con el código de copiar y pegar incluido. Revisa la clave antes de compartirla.',
+  desc_wifi:'Quien lo escanee entra a tu red Wi-Fi sin escribir la contraseña.',
+  desc_whats:'Abre la conversación de WhatsApp con el mensaje ya escrito.',
+  desc_vcard:'Tarjeta de contacto: quien la escanee guarda nombre, teléfono y correo en su agenda.',
+  desc_email:'Abre la app de correo con destinatario, asunto y mensaje listos.',
+  desc_phone:'Llama al número o abre un SMS ya escrito.',
+  desc_geo:'Abre el mapa en el punto indicado.',
+  desc_event:'Agrega el evento a la agenda de quien lo escanee.',
+  desc_social:'Enlace directo a tu perfil en la red social.',
+  f_content:'Enlace o texto', f_content_ph:'https://ejemplo.com',
+  f_pix_key:'Clave Pix', f_pix_key_ph:'CPF, CNPJ, correo, teléfono o clave aleatoria',
+  f_pix_name:'Nombre del receptor', f_pix_name_ph:'Ej.: Padaria Exemplo',
+  f_pix_city:'Ciudad', f_pix_city_ph:'Ej.: São Paulo',
+  f_pix_amount:'Monto (opcional)', f_pix_amount_ph:'Ej.: 25,90 — vacío = el pagador elige',
+  f_pix_txid:'Identificador (opcional)', f_pix_txid_ph:'Ej.: PEDIDO1234 — letras y números',
+  pix_hint:'El nombre y la ciudad van sin acentos, como pide el estándar del Banco Central (máx. 25 y 15 caracteres).',
+  f_ssid:'Nombre de la red (SSID)', f_ssid_ph:'Ej.: MiRed',
+  f_wifi_pass:'Contraseña', f_wifi_pass_ph:'Contraseña del Wi-Fi',
+  f_wifi_sec:'Seguridad', f_wifi_hidden:'Red oculta',
+  f_phone:'Teléfono (con código de área)', f_phone_ph:'Ej.: 11 99999-9999',
+  f_msg:'Mensaje (opcional)', f_msg_ph:'Ej.: ¡Hola! Vine por el código QR.',
+  f_name:'Nombre completo', f_name_ph:'Ej.: María Silva',
+  f_email:'Correo', f_org:'Empresa (opcional)', f_job:'Cargo (opcional)', f_url:'Sitio web (opcional)', f_address:'Dirección (opcional)',
+  f_email_to:'Para', f_email_subject:'Asunto (opcional)', f_email_body:'Mensaje (opcional)',
+  f_phone_mode:'Acción', mode_call:'Llamar', mode_sms:'Enviar SMS',
+  f_lat:'Latitud', f_lng:'Longitud', f_geo_label:'Nombre del lugar (opcional)', f_geo_label_ph:'Ej.: Mi tienda',
+  geo_btn:'Usar mi ubicación actual', geo_error:'No pude obtener tu ubicación. Revisa el permiso del navegador.',
+  f_event_title:'Título del evento', f_event_title_ph:'Ej.: Cumpleaños de Ana',
+  f_event_start:'Inicio', f_event_end:'Fin', f_event_loc:'Lugar (opcional)', f_event_desc:'Descripción (opcional)',
+  f_platform:'Red social', f_user:'Usuario o enlace del perfil', f_user_ph:'Ej.: @tuusuario',
+  optional:'opcional',
+  qr_empty:'Completa los campos y el código QR aparece aquí al instante.',
+  contrast_warn:'Atención: los colores se parecen demasiado y algunos lectores pueden no escanearlo. Usa un código oscuro sobre fondo claro.',
+  qr_too_big:'El contenido es demasiado grande para un código QR. Acorta el texto e inténtalo de nuevo.',
+  style_fg:'Color del código', style_bg:'Color del fondo', style_gradient:'Degradado', style_size:'Tamaño del archivo',
+  style_logo:'Agregar logo en el centro', style_logo_remove:'Quitar logo',
+  style_logo_hint:'Con logo, el código usa la corrección de errores máxima. Prueba la lectura antes de imprimir.',
+  save_history:'Guardar en el historial', saved_history:'Guardado en el historial',
+  payload_label:'Contenido del código', payload_pix:'Pix copiar y pegar', copy:'Copiar', copied:'¡Copiado!',
+  downloaded:'Archivo descargado',
+  read_title:'Leer un código QR', read_desc:'Apunta la cámara al código o sube una imagen que tenga un código QR. La lectura ocurre en tu dispositivo.',
+  read_camera:'Abrir cámara', read_stop:'Detener cámara',
+  read_upload:'Toca para subir una imagen', read_upload_hint:'o arrastra la imagen aquí',
+  read_result:'Contenido leído', read_open:'Abrir enlace', read_decode_pix:'Decodificar este Pix', read_again:'Leer otro',
+  read_notfound:'No se encontró ningún código QR en esa imagen. Prueba con una imagen más nítida y de frente.',
+  read_cam_error:'No pude abrir la cámara. Revisa el permiso del navegador o sube una imagen.',
+  read_lib_error:'El lector no cargó. Revisa tu conexión y recarga la página.',
+  pixdec_title:'Decodificador de Pix copiar y pegar',
+  pixdec_desc:'Pega un código Pix de copiar y pegar para ver la clave, el receptor, la ciudad, el monto y si el código de verificación (CRC) coincide. Útil para revisar antes de pagar.',
+  pixdec_label:'Código Pix copiar y pegar', pixdec_ph:'00020126...',
+  pixdec_btn:'Decodificar', pixdec_example:'Ver un ejemplo',
+  pixdec_error:'Ese texto no parece un Pix copiar y pegar válido. Revisa si copiaste el código entero.',
+  pixdec_to_qr:'Generar código QR de este código',
+  crc_ok:'El CRC coincide — código íntegro', crc_bad:'El CRC NO coincide — código alterado o incompleto. No pagues.',
+  kv_key:'Clave Pix', kv_name:'Receptor', kv_city:'Ciudad', kv_amount:'Monto', kv_txid:'Identificador',
+  kv_desc:'Descripción', kv_url:'URL de cobro (Pix dinámico)', kv_type:'Tipo',
+  kv_static:'Pix estático', kv_dynamic:'Pix dinámico', kv_free_amount:'El pagador elige el monto',
+  batch_title:'Generar varios a la vez',
+  batch_desc:'Un código por línea. Para nombrar cada archivo, usa nombre;contenido. Descárgalos todos juntos en un ZIP.',
+  batch_label:'Lista de enlaces o textos', batch_ph:'tienda;https://ejemplo.com/tienda\nmenu;https://ejemplo.com/menu\nhttps://ejemplo.com/contacto',
+  batch_gen:'Generar códigos', batch_zip:'Descargar ZIP con todos',
+  batch_empty:'Pega al menos una línea para generar.',
+  batch_done:'{n} código(s) generado(s).', batch_zipping:'Preparando el ZIP...', batch_zip_error:'No pude armar el ZIP. Revisa la conexión e inténtalo de nuevo.',
+  batch_too_many:'Máximo de 200 códigos por vez. Las líneas extra fueron ignoradas.',
+  cards_title:'Tarjeta de mesa para imprimir',
+  cards_desc:'Hoja A4 con varias tarjetas iguales de Wi-Fi o Pix, listas para recortar y dejar en el mostrador o la mesa.',
+  cards_type:'Tipo de tarjeta', cards_copies:'Tarjetas por hoja',
+  cards_print:'Descargar hoja en PDF (A4)', cards_print_hint:'Descarga el PDF e imprímelo en hoja A4, o imprime esta página desde tu navegador (Ctrl+P) y solo salen las tarjetas.',
+  f_card_title:'Nombre de la tienda o del lugar', f_card_title_ph:'Ej.: Café Central',
+  f_card_sub:'Texto bajo el nombre (opcional)', f_card_sub_ph:'Ej.: Apunta la cámara y conéctate',
+  card_wifi_line:'Red: {ssid}', card_wifi_pass:'Contraseña: {pass}',
+  card_pix_line:'Paga con Pix', card_scan:'Apunta la cámara del celular',
+  hist_title:'Historial', hist_desc:'Códigos que guardaste o descargaste, conservados solo en este navegador.',
+  hist_clear:'Borrar todo', hist_empty:'Nada por aquí todavía. Genera un código y toca "Guardar en el historial" o descarga el archivo.',
+  hist_open:'Reabrir', hist_png:'Descargar PNG', hist_delete:'Borrar',
+  hist_cleared:'Historial borrado',
+  footer_note:'BambuQR — códigos estáticos, generados y leídos en tu navegador. Ningún dato se envía a un servidor.'
+}};
+var lang = 'pt';
+function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.pt[key] || key; }
+function detectLang(){
+  var q = new URLSearchParams(location.search).get('lang');
+  if(q && I18N[q]) return q;
+  try{ var s = localStorage.getItem('bambuqr-lang'); if(s && I18N[s]) return s; }catch(e){}
+  var n = (navigator.language || 'en').toLowerCase();
+  if(n.indexOf('pt') === 0) return 'pt';
+  if(n.indexOf('es') === 0) return 'es';
+  return 'en';
+}
+</script>
+<script>
+/* ================= helpers ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+function copyText(text, btn){
+  function done(){
+    toast(t('copied'));
+    if(btn){ var old = btn.textContent; btn.textContent = t('copied'); btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1800); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+function downloadBlob(blob, filename){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function slugify(s){
+  return String(s || 'qr').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0, 48) || 'qr';
+}
+
+/* ================= QR core (qrcode-generator, MIT, inlined above) ================= */
+if(window.qrcode && qrcode.stringToBytesFuncs){
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+}
+function makeQr(payload, ecLevel){
+  var qr = qrcode(0, ecLevel || 'M');
+  qr.addData(payload, 'Byte');
+  qr.make();
+  return qr;
+}
+/* style: {fg, bg, grad (bool), grad2, logo (HTMLImageElement|null)} */
+function drawQr(canvas, payload, style, sizePx, ecLevel){
+  var qr = makeQr(payload, ecLevel || (style.logo ? 'H' : 'M'));
+  var n = qr.getModuleCount(), quiet = 4, total = n + quiet * 2;
+  canvas.width = sizePx; canvas.height = sizePx;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = style.bg; ctx.fillRect(0, 0, sizePx, sizePx);
+  var cell = sizePx / total;
+  if(style.grad){
+    var g = ctx.createLinearGradient(0, 0, sizePx, sizePx);
+    g.addColorStop(0, style.fg); g.addColorStop(1, style.grad2);
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = style.fg;
+  for(var r = 0; r < n; r++) for(var c = 0; c < n; c++){
+    if(qr.isDark(r, c)){
+      /* slight overlap avoids hairline gaps when scaled */
+      ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell + 0.6, cell + 0.6);
+    }
+  }
+  if(style.logo){
+    var logoSize = sizePx * 0.22, pad = sizePx * 0.018;
+    var x = (sizePx - logoSize) / 2, y = (sizePx - logoSize) / 2;
+    ctx.fillStyle = style.bg;
+    roundRect(ctx, x - pad, y - pad, logoSize + pad * 2, logoSize + pad * 2, sizePx * 0.03); ctx.fill();
+    /* cover-crop the logo into the square */
+    var img = style.logo, s = Math.min(img.naturalWidth, img.naturalHeight);
+    ctx.save();
+    roundRect(ctx, x, y, logoSize, logoSize, sizePx * 0.022); ctx.clip();
+    ctx.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, x, y, logoSize, logoSize);
+    ctx.restore();
+  }
+  return qr;
+}
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function qrSvg(payload, style, sizePx, logoDataUrl){
+  var qr = makeQr(payload, style.logo ? 'H' : 'M');
+  var n = qr.getModuleCount(), quiet = 4, total = n + quiet * 2;
+  var d = '';
+  for(var r = 0; r < n; r++) for(var c = 0; c < n; c++){
+    if(qr.isDark(r, c)) d += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
+  }
+  var defs = '', fill = style.fg;
+  if(style.grad){
+    defs = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + style.fg + '"/><stop offset="1" stop-color="' + style.grad2 + '"/></linearGradient></defs>';
+    fill = 'url(#g)';
+  }
+  var logo = '';
+  if(style.logo && logoDataUrl){
+    var ls = total * 0.22, pad = total * 0.018, x = (total - ls) / 2, y = (total - ls) / 2;
+    logo = '<rect x="' + (x - pad) + '" y="' + (y - pad) + '" width="' + (ls + pad * 2) + '" height="' + (ls + pad * 2) +
+      '" rx="' + (total * 0.03) + '" fill="' + style.bg + '"/>' +
+      '<image href="' + logoDataUrl + '" x="' + x + '" y="' + y + '" width="' + ls + '" height="' + ls + '" preserveAspectRatio="xMidYMid slice"/>';
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + sizePx +
+    '" height="' + sizePx + '" viewBox="0 0 ' + total + ' ' + total + '">' + defs +
+    '<rect width="' + total + '" height="' + total + '" fill="' + style.bg + '"/>' +
+    '<path d="' + d + '" fill="' + fill + '"/>' + logo + '</svg>';
+}
+/* Minimal PDF with one JPEG page image (A4-ish square page with margins) */
+function qrPdfBlob(canvas, pageW, pageH){
+  pageW = pageW || 595; pageH = pageH || 595;
+  var dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+  var b64 = dataUrl.split(',')[1];
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  var full = pageW !== pageH;
+  var imgW = full ? pageW : 440, imgH = full ? pageH : 440;
+  var offX = (pageW - imgW) / 2, offY = (pageH - imgH) / 2;
+  var objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  objs[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + page + ' ' + page + '] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>';
+  var content = 'q ' + imgW + ' 0 0 ' + imgH + ' ' + offX + ' ' + offY + ' cm /Im1 Do Q';
+  objs[5] = '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream';
+  var enc = new TextEncoder();
+  var parts = [], offsets = [0], pos = 0;
+  function push(chunk){ var b = typeof chunk === 'string' ? enc.encode(chunk) : chunk; parts.push(b); pos += b.length; }
+  push('%PDF-1.4\n');
+  for(var n = 1; n <= 5; n++){
+    offsets[n] = pos;
+    if(n === 4){
+      push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n');
+      push(bytes); push('\nendstream\nendobj\n');
+    } else {
+      push(n + ' 0 obj\n' + objs[n] + '\nendobj\n');
+    }
+  }
+  var xrefPos = pos;
+  var xref = 'xref\n0 6\n0000000000 65535 f \n';
+  for(var k = 1; k <= 5; k++) xref += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
+  xref += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+  push(xref);
+  return new Blob(parts, {type: 'application/pdf'});
+}
+function luminance(hex){
+  var m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if(!m) return 0;
+  var v = parseInt(m[1], 16);
+  var r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
+  function f(c){ c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function contrastRatio(a, b){
+  var l1 = luminance(a), l2 = luminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+/* ================= Pix BR Code ================= */
+function crc16(str){
+  var crc = 0xFFFF;
+  for(var i = 0; i < str.length; i++){
+    crc ^= str.charCodeAt(i) << 8;
+    for(var j = 0; j < 8; j++){
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function tlv(id, value){ return id + String(value.length).padStart(2, '0') + value; }
+function stripAccents(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+}
+function parseAmount(s){
+  if(!s) return null;
+  var v = parseFloat(String(s).replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, ''));
+  if(isNaN(v) || v <= 0) return null;
+  return v.toFixed(2);
+}
+function buildPix(f){
+  var key = (f.key || '').trim();
+  var name = stripAccents(f.name).slice(0, 25);
+  var city = stripAccents(f.city).slice(0, 15);
+  if(!key || !name || !city) return '';
+  var txid = (f.txid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***';
+  var p = tlv('00', '01') +
+    tlv('26', tlv('00', 'br.gov.bcb.pix') + tlv('01', key)) +
+    tlv('52', '0000') + tlv('53', '986');
+  var amount = parseAmount(f.amount);
+  if(amount) p += tlv('54', amount);
+  p += tlv('58', 'BR') + tlv('59', name) + tlv('60', city) +
+    tlv('62', tlv('05', txid)) + '6304';
+  return p + crc16(p);
+}
+function parseTlv(str){
+  var out = {}, i = 0;
+  while(i + 4 <= str.length){
+    var id = str.substr(i, 2), len = parseInt(str.substr(i + 2, 2), 10);
+    if(isNaN(len) || i + 4 + len > str.length) return null;
+    out[id] = str.substr(i + 4, len);
+    i += 4 + len;
+  }
+  return i === str.length ? out : null;
+}
+function parsePix(payload){
+  var s = String(payload || '').trim();
+  if(s.indexOf('000201') !== 0 || s.length < 30) return null;
+  var fields = parseTlv(s);
+  if(!fields || !fields['26'] || !fields['63']) return null;
+  var mai = parseTlv(fields['26']);
+  if(!mai || !/br\.gov\.bcb\.pix/i.test(mai['00'] || '')) return null;
+  var add = fields['62'] ? parseTlv(fields['62']) : {};
+  var crcGiven = s.slice(-4).toUpperCase();
+  var crcCalc = crc16(s.slice(0, -4));
+  return {
+    key: mai['01'] || '', description: mai['02'] || '', url: mai['25'] || '',
+    name: fields['59'] || '', city: fields['60'] || '',
+    amount: fields['54'] || '', txid: (add && add['05']) || '',
+    dynamic: !!mai['25'],
+    crcOk: crcGiven === crcCalc, crcGiven: crcGiven, crcCalc: crcCalc
+  };
+}
+function isPixPayload(s){ return !!parsePix(s); }
+function formatBRL(amountStr){
+  var v = parseFloat(amountStr);
+  if(isNaN(v)) return amountStr;
+  return v.toLocaleString(lang === 'en' ? 'en-US' : (lang === 'es' ? 'es-ES' : 'pt-BR'),
+    {style: 'currency', currency: 'BRL'});
+}
+
+/* ================= payload builders ================= */
+function digits(s){ return String(s || '').replace(/\D/g, ''); }
+function escWifi(s){ return String(s || '').replace(/([\\;,:"])/g, '\\$1'); }
+function escIcs(s){ return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsDate(d){
+  return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') +
+    String(d.getUTCDate()).padStart(2, '0') + 'T' + String(d.getUTCHours()).padStart(2, '0') +
+    String(d.getUTCMinutes()).padStart(2, '0') + String(d.getUTCSeconds()).padStart(2, '0') + 'Z';
+}
+var SOCIAL = {
+  instagram: 'https://instagram.com/',
+  tiktok: 'https://www.tiktok.com/@',
+  youtube: 'https://youtube.com/@',
+  spotify: 'https://open.spotify.com/user/',
+  linkedin: 'https://www.linkedin.com/in/'
+};
+var BUILDERS = {
+  link: function(f){
+    var v = (f.content || '').trim();
+    if(!v) return '';
+    if(/^([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v)) v = 'https://' + v;
+    return v;
+  },
+  pix: function(f){ return buildPix(f); },
+  wifi: function(f){
+    var ssid = (f.ssid || '').trim();
+    if(!ssid) return '';
+    var sec = f.security || 'WPA';
+    var p = 'WIFI:T:' + sec + ';S:' + escWifi(ssid) + ';';
+    if(sec !== 'nopass') p += 'P:' + escWifi(f.password || '') + ';';
+    if(f.hidden) p += 'H:true;';
+    return p + ';';
+  },
+  whats: function(f){
+    var num = digits(f.phone);
+    if(num.length < 8) return '';
+    if(num.length <= 11) num = '55' + num;
+    var p = 'https://wa.me/' + num;
+    if((f.message || '').trim()) p += '?text=' + encodeURIComponent(f.message.trim());
+    return p;
+  },
+  vcard: function(f){
+    if(!(f.name || '').trim()) return '';
+    var lines = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + escIcs(f.name.trim())];
+    if((f.phone || '').trim()) lines.push('TEL;TYPE=CELL:' + f.phone.trim());
+    if((f.email || '').trim()) lines.push('EMAIL:' + f.email.trim());
+    if((f.org || '').trim()) lines.push('ORG:' + escIcs(f.org.trim()));
+    if((f.job || '').trim()) lines.push('TITLE:' + escIcs(f.job.trim()));
+    if((f.url || '').trim()) lines.push('URL:' + f.url.trim());
+    if((f.address || '').trim()) lines.push('ADR:;;' + escIcs(f.address.trim()) + ';;;;');
+    lines.push('END:VCARD');
+    return lines.join('\n');
+  },
+  email: function(f){
+    var to = (f.to || '').trim();
+    if(!to) return '';
+    var params = [];
+    if((f.subject || '').trim()) params.push('subject=' + encodeURIComponent(f.subject.trim()));
+    if((f.body || '').trim()) params.push('body=' + encodeURIComponent(f.body.trim()));
+    return 'mailto:' + to + (params.length ? '?' + params.join('&') : '');
+  },
+  phone: function(f){
+    var num = (f.number || '').trim().replace(/[\s()-]/g, '');
+    if(digits(num).length < 3) return '';
+    if(f.mode === 'sms'){
+      return 'sms:' + num + ((f.message || '').trim() ? '?&body=' + encodeURIComponent(f.message.trim()) : '');
+    }
+    return 'tel:' + num;
+  },
+  geo: function(f){
+    var lat = parseFloat(String(f.lat || '').replace(',', '.'));
+    var lng = parseFloat(String(f.lng || '').replace(',', '.'));
+    if(isNaN(lat) || isNaN(lng)) return '';
+    var p = 'geo:' + lat + ',' + lng;
+    if((f.label || '').trim()) p += '?q=' + encodeURIComponent(f.label.trim());
+    return p;
+  },
+  event: function(f){
+    if(!(f.title || '').trim() || !f.start) return '';
+    var start = new Date(f.start), end = f.end ? new Date(f.end) : new Date(start.getTime() + 3600000);
+    if(isNaN(start) || isNaN(end)) return '';
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BambuQR//PT', 'BEGIN:VEVENT',
+      'UID:' + Date.now() + '@bambuqr', 'DTSTAMP:' + icsDate(new Date()),
+      'DTSTART:' + icsDate(start), 'DTEND:' + icsDate(end),
+      'SUMMARY:' + escIcs(f.title.trim())];
+    if((f.location || '').trim()) lines.push('LOCATION:' + escIcs(f.location.trim()));
+    if((f.description || '').trim()) lines.push('DESCRIPTION:' + escIcs(f.description.trim()));
+    lines.push('END:VEVENT', 'END:VCALENDAR');
+    return lines.join('\r\n');
+  },
+  social: function(f){
+    var user = (f.user || '').trim();
+    if(!user) return '';
+    if(/^https?:\/\//i.test(user)) return user;
+    user = user.replace(/^@/, '').replace(/\s+/g, '');
+    return (SOCIAL[f.platform] || SOCIAL.instagram) + user;
+  }
+};
+function labelFor(type, f, payload){
+  switch(type){
+    case 'pix': return 'Pix · ' + (stripAccents(f.name) || f.key || '');
+    case 'wifi': return 'Wi-Fi · ' + (f.ssid || '');
+    case 'whats': return 'WhatsApp · ' + (f.phone || '');
+    case 'vcard': return f.name || 'vCard';
+    case 'email': return f.to || 'E-mail';
+    case 'phone': return f.number || '';
+    case 'geo': return f.label || (f.lat + ', ' + f.lng);
+    case 'event': return f.title || '';
+    case 'social': return (f.platform || '') + ' · ' + (f.user || '');
+    default: return payload.length > 60 ? payload.slice(0, 60) + '…' : payload;
+  }
+}
+/* ================= create: types & forms ================= */
+var ICONS = {
+  link:'<path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/>',
+  pix:'<path d="M12 3l9 9-9 9-9-9z"/><circle cx="12" cy="12" r="2.6"/>',
+  wifi:'<path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.4" r="1.3" fill="currentColor" stroke="none"/>',
+  whats:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.8 8.6c.3-.7 1.4-.7 1.7 0l.5 1.2c.1.3 0 .7-.2.9l-.6.6a6.6 6.6 0 0 0 2.5 2.5l.6-.6c.2-.2.6-.3.9-.2l1.2.5c.7.3.7 1.4 0 1.7-2.9 1.4-8-3.7-6.6-6.6z"/>',
+  vcard:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  geo:'<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.8"/>',
+  event:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  social:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/>'
+};
+function icon(name){
+  return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+}
+/* field: [name, labelKey, kind, placeholderKey?, options?] kind: text|textarea|select|check|datetime|number */
+var TYPES = {
+  link:  {fields:[['content','f_content','textarea','f_content_ph']]},
+  pix:   {fields:[['key','f_pix_key','text','f_pix_key_ph'],['name','f_pix_name','text','f_pix_name_ph'],
+                  ['city','f_pix_city','text','f_pix_city_ph'],['amount','f_pix_amount','text','f_pix_amount_ph'],
+                  ['txid','f_pix_txid','text','f_pix_txid_ph']], note:'pix_hint'},
+  wifi:  {fields:[['ssid','f_ssid','text','f_ssid_ph'],['password','f_wifi_pass','text','f_wifi_pass_ph'],
+                  ['security','f_wifi_sec','select',null,[['WPA','WPA/WPA2'],['WEP','WEP'],['nopass','—']]],
+                  ['hidden','f_wifi_hidden','check']]},
+  whats: {fields:[['phone','f_phone','tel','f_phone_ph'],['message','f_msg','textarea','f_msg_ph']]},
+  vcard: {fields:[['name','f_name','text','f_name_ph'],['phone','f_phone','tel','f_phone_ph'],
+                  ['email','f_email','email'],['org','f_org','text'],['job','f_job','text'],
+                  ['url','f_url','text'],['address','f_address','text']]},
+  email: {fields:[['to','f_email_to','email'],['subject','f_email_subject','text'],['body','f_email_body','textarea']]},
+  phone: {fields:[['number','f_phone','tel','f_phone_ph'],
+                  ['mode','f_phone_mode','select',null,[['call','mode_call'],['sms','mode_sms']]],
+                  ['message','f_msg','textarea','f_msg_ph']]},
+  geo:   {fields:[['lat','f_lat','text'],['lng','f_lng','text'],['label','f_geo_label','text','f_geo_label_ph']], geoBtn:true},
+  event: {fields:[['title','f_event_title','text','f_event_title_ph'],['start','f_event_start','datetime'],
+                  ['end','f_event_end','datetime'],['location','f_event_loc','text'],['description','f_event_desc','textarea']]},
+  social:{fields:[['platform','f_platform','select',null,[['instagram','Instagram'],['tiktok','TikTok'],['youtube','YouTube'],['spotify','Spotify'],['linkedin','LinkedIn']]],
+                  ['user','f_user','text','f_user_ph']]}
+};
+var TYPE_ORDER = ['link','pix','wifi','whats','vcard','email','phone','geo','event','social'];
+var state = {
+  type: 'link',
+  values: { link:{content:'https://mariobignami.github.io/bambu-qr/'}, pix:{}, wifi:{security:'WPA'},
+            whats:{}, vcard:{}, email:{}, phone:{mode:'call'}, geo:{}, event:{}, social:{platform:'instagram'} },
+  style: {fg:'#0b3d3a', bg:'#ffffff', grad:false, grad2:'#0b7a75', logo:null, logoDataUrl:null},
+  payload: ''
+};
+function curFields(){ return state.values[state.type]; }
+
+function renderTypeGrid(){
+  var grid = $('typeGrid'); grid.innerHTML = '';
+  TYPE_ORDER.forEach(function(type){
+    var b = document.createElement('button');
+    b.className = 'type-btn'; b.type = 'button';
+    b.setAttribute('aria-pressed', type === state.type ? 'true' : 'false');
+    b.innerHTML = icon(type) + '<span>' + esc(t('type_' + type)) + '</span>';
+    b.addEventListener('click', function(){
+      state.type = type; renderTypeGrid(); renderForm(); updateQr();
+    });
+    grid.appendChild(b);
+  });
+}
+function renderForm(){
+  $('formTitle').textContent = t('type_' + state.type);
+  $('formDesc').textContent = t('desc_' + state.type);
+  var wrap = $('formFields'); wrap.innerHTML = '';
+  var vals = curFields();
+  TYPES[state.type].fields.forEach(function(fd){
+    var name = fd[0], labelKey = fd[1], kind = fd[2], phKey = fd[3], opts = fd[4];
+    var div = document.createElement('div'); div.className = 'field';
+    if(kind === 'check'){
+      var lab = document.createElement('label'); lab.className = 'check';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!vals[name];
+      cb.addEventListener('change', function(){ vals[name] = cb.checked; updateQr(); });
+      lab.appendChild(cb);
+      var sp = document.createElement('span'); sp.textContent = t(labelKey); lab.appendChild(sp);
+      div.appendChild(lab);
+    } else {
+      var label = document.createElement('label'); label.className = 'f-label';
+      label.textContent = t(labelKey); label.htmlFor = 'field-' + name;
+      div.appendChild(label);
+      var input;
+      if(kind === 'textarea'){
+        input = document.createElement('textarea'); input.className = 'ta';
+      } else if(kind === 'select'){
+        input = document.createElement('select'); input.className = 'in';
+        opts.forEach(function(o){
+          var op = document.createElement('option'); op.value = o[0];
+          op.textContent = I18N[lang][o[1]] || o[1];
+          input.appendChild(op);
+        });
+      } else {
+        input = document.createElement('input'); input.className = 'in';
+        input.type = kind === 'datetime' ? 'datetime-local' : kind;
+        if(kind === 'tel' || kind === 'email') input.autocomplete = 'off';
+      }
+      input.id = 'field-' + name;
+      if(phKey) input.placeholder = t(phKey);
+      input.value = vals[name] || '';
+      input.addEventListener('input', function(){ vals[name] = input.value; updateQr(); });
+      input.addEventListener('change', function(){ vals[name] = input.value; updateQr(); });
+      div.appendChild(input);
+    }
+    wrap.appendChild(div);
+  });
+  if(TYPES[state.type].note){
+    var note = document.createElement('p'); note.className = 'hint';
+    note.textContent = t(TYPES[state.type].note); wrap.appendChild(note);
+  }
+  if(TYPES[state.type].geoBtn){
+    var btn = document.createElement('button'); btn.className = 'btn'; btn.type = 'button';
+    btn.textContent = t('geo_btn');
+    btn.addEventListener('click', function(){
+      if(!navigator.geolocation){ toast(t('geo_error')); return; }
+      navigator.geolocation.getCurrentPosition(function(pos){
+        vals.lat = pos.coords.latitude.toFixed(6);
+        vals.lng = pos.coords.longitude.toFixed(6);
+        renderForm(); updateQr();
+      }, function(){ toast(t('geo_error')); });
+    });
+    wrap.appendChild(btn);
+  }
+}
+function updateQr(){
+  var payload = '';
+  try{ payload = BUILDERS[state.type](curFields()) || ''; }catch(e){ payload = ''; }
+  state.payload = payload;
+  var canvas = $('qrCanvas'), empty = $('qrEmpty'), err = $('qrError');
+  err.classList.remove('show');
+  $('payloadText').textContent = payload;
+  $('payloadLabel').textContent = state.type === 'pix' ? t('payload_pix') : t('payload_label');
+  var has = !!payload;
+  ['dlPng','dlSvg','dlPdf','saveHist','copyPayload'].forEach(function(id){ $(id).disabled = !has; });
+  if(!has){
+    canvas.style.display = 'none'; empty.style.display = 'block';
+    $('contrastWarn').classList.remove('show');
+    return;
+  }
+  try{
+    drawQr(canvas, payload, state.style, 640);
+    canvas.style.display = 'block'; empty.style.display = 'none';
+  }catch(e){
+    canvas.style.display = 'none'; empty.style.display = 'none';
+    err.textContent = t('qr_too_big'); err.classList.add('show');
+    ['dlPng','dlSvg','dlPdf','saveHist'].forEach(function(id){ $(id).disabled = true; });
+  }
+  var ratio = Math.min(contrastRatio(state.style.fg, state.style.bg),
+                       state.style.grad ? contrastRatio(state.style.grad2, state.style.bg) : 99);
+  $('contrastWarn').classList.toggle('show', ratio < 3);
+}
+function fileBase(){
+  return 'bambuqr-' + slugify(labelFor(state.type, curFields(), state.payload));
+}
+function renderAt(sizePx){
+  var c = document.createElement('canvas');
+  drawQr(c, state.payload, state.style, sizePx);
+  return c;
+}
+function afterDownload(){
+  toast(t('downloaded'));
+  saveToHistory(true);
+}
+$('dlPng').addEventListener('click', function(){
+  var size = parseInt($('sizeSelect').value, 10);
+  renderAt(size).toBlob(function(blob){
+    if(blob){ downloadBlob(blob, fileBase() + '.png'); afterDownload(); }
+  }, 'image/png');
+});
+$('dlSvg').addEventListener('click', function(){
+  var size = parseInt($('sizeSelect').value, 10);
+  var svg = qrSvg(state.payload, state.style, size, state.style.logoDataUrl);
+  downloadBlob(new Blob([svg], {type: 'image/svg+xml'}), fileBase() + '.svg');
+  afterDownload();
+});
+$('dlPdf').addEventListener('click', function(){
+  var size = Math.min(parseInt($('sizeSelect').value, 10), 1024);
+  downloadBlob(qrPdfBlob(renderAt(size)), fileBase() + '.pdf');
+  afterDownload();
+});
+$('copyPayload').addEventListener('click', function(){
+  if(state.payload) copyText(state.payload, this);
+});
+$('saveHist').addEventListener('click', function(){
+  if(saveToHistory(false)) toast(t('saved_history'));
+});
+
+/* style controls */
+function bindColor(colorId, hexId, apply){
+  var color = $(colorId), hex = $(hexId);
+  color.addEventListener('input', function(){ hex.value = color.value; apply(color.value); });
+  hex.addEventListener('input', function(){
+    var v = hex.value.trim();
+    if(/^#[0-9a-f]{6}$/i.test(v)){ color.value = v; apply(v); }
+  });
+}
+bindColor('fgColor', 'fgHex', function(v){ state.style.fg = v; updateQr(); });
+bindColor('bgColor', 'bgHex', function(v){ state.style.bg = v; updateQr(); });
+bindColor('gradColor', 'gradHex', function(v){ state.style.grad2 = v; updateQr(); });
+$('gradToggle').addEventListener('change', function(){
+  state.style.grad = this.checked;
+  $('gradRow').style.display = this.checked ? 'flex' : 'none';
+  updateQr();
+});
+$('logoBtn').addEventListener('click', function(){ $('logoInput').click(); });
+$('logoInput').addEventListener('change', function(){
+  var file = this.files && this.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      state.style.logo = img; state.style.logoDataUrl = reader.result;
+      $('logoRemove').style.display = '';
+      updateQr();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  this.value = '';
+});
+$('logoRemove').addEventListener('click', function(){
+  state.style.logo = null; state.style.logoDataUrl = null;
+  this.style.display = 'none'; updateQr();
+});
+function syncStyleInputs(){
+  $('fgColor').value = state.style.fg; $('fgHex').value = state.style.fg;
+  $('bgColor').value = state.style.bg; $('bgHex').value = state.style.bg;
+  $('gradColor').value = state.style.grad2; $('gradHex').value = state.style.grad2;
+  $('gradToggle').checked = state.style.grad;
+  $('gradRow').style.display = state.style.grad ? 'flex' : 'none';
+}
+
+/* ================= history ================= */
+var HIST_KEY = 'bambuqr-history';
+function loadHistory(){
+  try{ return JSON.parse(localStorage.getItem(HIST_KEY)) || []; }catch(e){ return []; }
+}
+function storeHistory(list){
+  try{ localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 60))); }catch(e){}
+}
+function saveToHistory(silent){
+  if(!state.payload) return false;
+  var list = loadHistory();
+  var entry = {
+    id: Date.now(), ts: Date.now(), type: state.type,
+    label: labelFor(state.type, curFields(), state.payload),
+    payload: state.payload,
+    fields: JSON.parse(JSON.stringify(curFields())),
+    style: {fg: state.style.fg, bg: state.style.bg, grad: state.style.grad, grad2: state.style.grad2}
+  };
+  list = list.filter(function(e){ return !(e.payload === entry.payload && e.type === entry.type); });
+  list.unshift(entry);
+  storeHistory(list);
+  renderHistory();
+  return true;
+}
+function renderHistory(){
+  var list = loadHistory();
+  var wrap = $('histList'); wrap.innerHTML = '';
+  $('histEmpty').style.display = list.length ? 'none' : 'block';
+  $('histClear').style.display = list.length ? '' : 'none';
+  list.forEach(function(entry){
+    var div = document.createElement('div'); div.className = 'hist-item';
+    var canvas = document.createElement('canvas');
+    try{
+      drawQr(canvas, entry.payload,
+        {fg: entry.style.fg, bg: entry.style.bg, grad: entry.style.grad, grad2: entry.style.grad2, logo: null}, 160);
+    }catch(e){}
+    div.appendChild(canvas);
+    var meta = document.createElement('div'); meta.className = 'hist-meta';
+    var when = new Date(entry.ts).toLocaleString(
+      lang === 'en' ? 'en-US' : (lang === 'es' ? 'es-ES' : 'pt-BR'),
+      {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+    meta.innerHTML = '<div class="h-label">' + esc(entry.label) + '</div>' +
+      '<div class="h-sub">' + esc(t('type_' + entry.type)) + ' · ' + esc(when) + '</div>';
+    div.appendChild(meta);
+    var actions = document.createElement('div'); actions.className = 'hist-actions';
+    var open = document.createElement('button'); open.className = 'btn'; open.textContent = t('hist_open');
+    open.addEventListener('click', function(){
+      state.type = entry.type;
+      state.values[entry.type] = JSON.parse(JSON.stringify(entry.fields || {}));
+      state.style.fg = entry.style.fg; state.style.bg = entry.style.bg;
+      state.style.grad = entry.style.grad; state.style.grad2 = entry.style.grad2;
+      syncStyleInputs(); renderTypeGrid(); renderForm(); updateQr();
+      switchView('create');
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+    var png = document.createElement('button'); png.className = 'btn'; png.textContent = t('hist_png');
+    png.addEventListener('click', function(){
+      var c = document.createElement('canvas');
+      try{
+        drawQr(c, entry.payload,
+          {fg: entry.style.fg, bg: entry.style.bg, grad: entry.style.grad, grad2: entry.style.grad2, logo: null}, 1024);
+        c.toBlob(function(blob){
+          if(blob){ downloadBlob(blob, 'bambuqr-' + slugify(entry.label) + '.png'); toast(t('downloaded')); }
+        }, 'image/png');
+      }catch(e){ toast(t('qr_too_big')); }
+    });
+    var del = document.createElement('button'); del.className = 'btn danger'; del.textContent = t('hist_delete');
+    del.addEventListener('click', function(){
+      storeHistory(loadHistory().filter(function(e){ return e.id !== entry.id; }));
+      renderHistory();
+    });
+    actions.appendChild(open); actions.appendChild(png); actions.appendChild(del);
+    div.appendChild(actions);
+    wrap.appendChild(div);
+  });
+}
+$('histClear').addEventListener('click', function(){
+  storeHistory([]); renderHistory(); toast(t('hist_cleared'));
+});
+/* ================= reader ================= */
+var camStream = null, camRaf = null, lastRead = '';
+function showReadError(msg){
+  var e = $('readError'); e.textContent = msg; e.classList.add('show');
+}
+function hideReadError(){ $('readError').classList.remove('show'); }
+function decodeCanvas(canvas){
+  if(typeof jsQR === 'undefined') return null;
+  var ctx = canvas.getContext('2d', {willReadFrequently: true});
+  var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  var res = jsQR(img.data, img.width, img.height, {inversionAttempts: 'attemptBoth'});
+  return res && res.data ? res.data : null;
+}
+function showReadResult(text){
+  lastRead = text;
+  $('readResult').style.display = 'block';
+  $('readResultText').textContent = text;
+  var open = $('readOpen');
+  if(/^https?:\/\//i.test(text)){ open.href = text; open.style.display = ''; }
+  else open.style.display = 'none';
+  $('readPix').style.display = isPixPayload(text) ? '' : 'none';
+}
+function stopCamera(){
+  if(camRaf) cancelAnimationFrame(camRaf);
+  camRaf = null;
+  if(camStream){ camStream.getTracks().forEach(function(tr){ tr.stop(); }); camStream = null; }
+  $('readerStage').classList.remove('show');
+  $('camStart').style.display = ''; $('camStop').style.display = 'none';
+}
+$('camStart').addEventListener('click', function(){
+  hideReadError();
+  if(typeof jsQR === 'undefined'){ showReadError(t('read_lib_error')); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showReadError(t('read_cam_error')); return;
+  }
+  navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}})
+    .then(function(stream){
+      camStream = stream;
+      var video = $('readerVideo');
+      video.srcObject = stream;
+      $('readerStage').classList.add('show');
+      $('camStart').style.display = 'none'; $('camStop').style.display = '';
+      var canvas = document.createElement('canvas');
+      var lastTry = 0;
+      function tick(now){
+        if(!camStream) return;
+        camRaf = requestAnimationFrame(tick);
+        if(video.readyState < 2 || now - lastTry < 180) return;
+        lastTry = now;
+        var w = video.videoWidth, h = video.videoHeight;
+        if(!w || !h) return;
+        var scale = Math.min(1, 720 / Math.max(w, h));
+        canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        var found = null;
+        try{ found = decodeCanvas(canvas); }catch(e){}
+        if(found){
+          stopCamera();
+          showReadResult(found);
+          if(navigator.vibrate) navigator.vibrate(80);
+        }
+      }
+      video.play();
+      camRaf = requestAnimationFrame(tick);
+    })
+    .catch(function(){ showReadError(t('read_cam_error')); });
+});
+$('camStop').addEventListener('click', stopCamera);
+function readImageFile(file){
+  hideReadError();
+  if(typeof jsQR === 'undefined'){ showReadError(t('read_lib_error')); return; }
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    URL.revokeObjectURL(url);
+    var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    var found = null;
+    try{ found = decodeCanvas(canvas); }catch(e){}
+    if(found) showReadResult(found);
+    else showReadError(t('read_notfound'));
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); showReadError(t('read_notfound')); };
+  img.src = url;
+}
+$('dropZone').addEventListener('click', function(){ $('readInput').click(); });
+$('dropZone').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('readInput').click(); }
+});
+$('readInput').addEventListener('change', function(){
+  if(this.files && this.files[0]) readImageFile(this.files[0]);
+  this.value = '';
+});
+['dragover','dragleave','drop'].forEach(function(ev){
+  $('dropZone').addEventListener(ev, function(e){
+    e.preventDefault();
+    this.classList.toggle('drag', ev === 'dragover');
+    if(ev === 'drop' && e.dataTransfer.files && e.dataTransfer.files[0]){
+      readImageFile(e.dataTransfer.files[0]);
+    }
+  });
+});
+$('readCopy').addEventListener('click', function(){ if(lastRead) copyText(lastRead, this); });
+$('readPix').addEventListener('click', function(){
+  $('pixInput').value = lastRead;
+  switchView('pix');
+  decodePixInput();
+});
+$('readAgain').addEventListener('click', function(){
+  $('readResult').style.display = 'none'; hideReadError();
+});
+
+/* ================= pix decoder ================= */
+function decodePixInput(){
+  var raw = $('pixInput').value;
+  var info = parsePix(raw);
+  var err = $('pixError'), result = $('pixResult');
+  if(!info){
+    err.textContent = t('pixdec_error'); err.classList.add('show');
+    result.style.display = 'none';
+    return;
+  }
+  err.classList.remove('show');
+  result.style.display = 'block';
+  var badge = $('pixCrcBadge');
+  badge.className = 'crc-badge ' + (info.crcOk ? 'ok' : 'bad');
+  badge.textContent = (info.crcOk ? '✓ ' : '✕ ') + t(info.crcOk ? 'crc_ok' : 'crc_bad') +
+    ' (CRC ' + info.crcGiven + ')';
+  var rows = [];
+  rows.push([t('kv_type'), t(info.dynamic ? 'kv_dynamic' : 'kv_static')]);
+  if(info.key) rows.push([t('kv_key'), info.key]);
+  if(info.url) rows.push([t('kv_url'), info.url]);
+  if(info.name) rows.push([t('kv_name'), info.name]);
+  if(info.city) rows.push([t('kv_city'), info.city]);
+  rows.push([t('kv_amount'), info.amount ? formatBRL(info.amount) : t('kv_free_amount')]);
+  if(info.txid && info.txid !== '***') rows.push([t('kv_txid'), info.txid]);
+  if(info.description) rows.push([t('kv_desc'), info.description]);
+  $('pixTable').innerHTML = rows.map(function(r){
+    return '<tr><th>' + esc(r[0]) + '</th><td class="mono">' + esc(r[1]) + '</td></tr>';
+  }).join('');
+}
+$('pixDecode').addEventListener('click', decodePixInput);
+$('pixInput').addEventListener('input', function(){
+  if(this.value.trim().length > 30) decodePixInput();
+});
+$('pixExample').addEventListener('click', function(){
+  /* Official example from the Brazilian Central Bank BR Code manual */
+  $('pixInput').value = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000' +
+    '5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D';
+  decodePixInput();
+});
+$('pixToQr').addEventListener('click', function(){
+  var raw = $('pixInput').value.trim();
+  if(!raw) return;
+  state.type = 'link';
+  state.values.link = {content: raw};
+  renderTypeGrid(); renderForm(); updateQr();
+  switchView('create');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+/* ================= batch ================= */
+var batchItems = [];
+bindColor('batchFg', 'batchFgHex', function(){});
+$('batchGen').addEventListener('click', function(){
+  var err = $('batchError'); err.classList.remove('show');
+  var lines = $('batchInput').value.split(/\r?\n/).map(function(s){ return s.trim(); })
+    .filter(function(s){ return s.length > 0; });
+  if(!lines.length){
+    err.textContent = t('batch_empty'); err.classList.add('show');
+    return;
+  }
+  var tooMany = lines.length > 200;
+  lines = lines.slice(0, 200);
+  var fg = $('batchFg').value;
+  batchItems = [];
+  var grid = $('batchGrid'); grid.innerHTML = '';
+  var usedNames = {};
+  lines.forEach(function(line, idx){
+    var name = '', content = line;
+    var sep = line.indexOf(';');
+    if(sep > 0 && sep < 60 && !/^https?:/i.test(line)){
+      name = line.slice(0, sep).trim();
+      content = line.slice(sep + 1).trim();
+    }
+    if(!content) return;
+    if(/^([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(content)) content = 'https://' + content;
+    var base = slugify(name || ('qr-' + (idx + 1)));
+    var file = base, k = 2;
+    while(usedNames[file]) file = base + '-' + (k++);
+    usedNames[file] = true;
+    var item = {name: name || file, file: file, content: content};
+    batchItems.push(item);
+    var div = document.createElement('div'); div.className = 'batch-item';
+    var canvas = document.createElement('canvas');
+    try{
+      drawQr(canvas, content, {fg: fg, bg: '#ffffff', grad: false, grad2: fg, logo: null}, 320);
+    }catch(e){
+      canvas.width = canvas.height = 320;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f3b8b8'; ctx.fillRect(0, 0, 320, 320);
+      item.error = true;
+    }
+    div.appendChild(canvas);
+    var nm = document.createElement('div'); nm.className = 'b-name'; nm.textContent = item.name;
+    var ct = document.createElement('div'); ct.className = 'b-content'; ct.textContent = content;
+    div.appendChild(nm); div.appendChild(ct);
+    grid.appendChild(div);
+  });
+  $('batchZip').disabled = !batchItems.some(function(i){ return !i.error; });
+  $('batchStatus').textContent = t('batch_done').replace('{n}', batchItems.length) +
+    (tooMany ? ' ' + t('batch_too_many') : '');
+});
+$('batchZip').addEventListener('click', function(){
+  if(typeof JSZip === 'undefined'){
+    var err = $('batchError'); err.textContent = t('batch_zip_error'); err.classList.add('show');
+    return;
+  }
+  var size = parseInt($('batchSize').value, 10);
+  var fg = $('batchFg').value;
+  $('batchStatus').textContent = t('batch_zipping');
+  var zip = new JSZip();
+  var pending = batchItems.filter(function(i){ return !i.error; }).map(function(item){
+    return new Promise(function(resolve){
+      var c = document.createElement('canvas');
+      try{ drawQr(c, item.content, {fg: fg, bg: '#ffffff', grad: false, grad2: fg, logo: null}, size); }
+      catch(e){ resolve(); return; }
+      c.toBlob(function(blob){
+        if(blob) zip.file(item.file + '.png', blob);
+        resolve();
+      }, 'image/png');
+    });
+  });
+  Promise.all(pending).then(function(){
+    return zip.generateAsync({type: 'blob'});
+  }).then(function(blob){
+    downloadBlob(blob, 'bambuqr-lote.zip');
+    $('batchStatus').textContent = t('batch_done').replace('{n}', batchItems.length);
+    toast(t('downloaded'));
+  }).catch(function(){
+    var err = $('batchError'); err.textContent = t('batch_zip_error'); err.classList.add('show');
+  });
+});
+
+/* ================= printable cards ================= */
+var cardValues = { title:'', sub:'', ssid:'', password:'', security:'WPA',
+                   key:'', name:'', city:'', amount:'' };
+function cardFieldDefs(){
+  var type = $('cardType').value;
+  var base = [['title','f_card_title','text','f_card_title_ph'],['sub','f_card_sub','text','f_card_sub_ph']];
+  if(type === 'wifi'){
+    return base.concat([['ssid','f_ssid','text','f_ssid_ph'],['password','f_wifi_pass','text','f_wifi_pass_ph'],
+      ['security','f_wifi_sec','select',null,[['WPA','WPA/WPA2'],['WEP','WEP'],['nopass','—']]]]);
+  }
+  return base.concat([['key','f_pix_key','text','f_pix_key_ph'],['name','f_pix_name','text','f_pix_name_ph'],
+    ['city','f_pix_city','text','f_pix_city_ph'],['amount','f_pix_amount','text','f_pix_amount_ph']]);
+}
+function renderCardFields(){
+  var wrap = $('cardFields'); wrap.innerHTML = '';
+  cardFieldDefs().forEach(function(fd){
+    var name = fd[0], labelKey = fd[1], kind = fd[2], phKey = fd[3], opts = fd[4];
+    var div = document.createElement('div'); div.className = 'field';
+    var label = document.createElement('label'); label.className = 'f-label';
+    label.textContent = t(labelKey); label.htmlFor = 'card-' + name;
+    div.appendChild(label);
+    var input;
+    if(kind === 'select'){
+      input = document.createElement('select'); input.className = 'in';
+      opts.forEach(function(o){
+        var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1];
+        input.appendChild(op);
+      });
+    } else {
+      input = document.createElement('input'); input.className = 'in'; input.type = 'text';
+    }
+    input.id = 'card-' + name;
+    if(phKey) input.placeholder = t(phKey);
+    input.value = cardValues[name] || '';
+    input.addEventListener('input', function(){ cardValues[name] = input.value; renderCards(); });
+    input.addEventListener('change', function(){ cardValues[name] = input.value; renderCards(); });
+    div.appendChild(input);
+    wrap.appendChild(div);
+  });
+}
+function renderCards(){
+  var type = $('cardType').value;
+  var copies = parseInt($('cardCopies').value, 10);
+  var sheet = $('cardSheet');
+  sheet.className = 'sheet ' + (copies >= 12 ? 'cols3' : 'cols2');
+  sheet.innerHTML = '';
+  var payload = type === 'wifi'
+    ? BUILDERS.wifi({ssid: cardValues.ssid, password: cardValues.password, security: cardValues.security})
+    : buildPix(cardValues);
+  var err = $('cardError');
+  if(!payload){
+    err.textContent = t('qr_empty'); err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+  for(var i = 0; i < copies; i++){
+    var card = document.createElement('div'); card.className = 'table-card';
+    var title = cardValues.title.trim() ||
+      (type === 'wifi' ? cardValues.ssid : stripAccents(cardValues.name));
+    var html = '<h3>' + esc(title) + '</h3>';
+    if(cardValues.sub.trim()) html += '<p class="tc-sub">' + esc(cardValues.sub.trim()) + '</p>';
+    card.innerHTML = html;
+    var canvas = document.createElement('canvas');
+    try{
+      drawQr(canvas, payload, {fg: '#0b3d3a', bg: '#ffffff', grad: false, grad2: '#0b3d3a', logo: null}, 480);
+    }catch(e){}
+    card.appendChild(canvas);
+    var line = document.createElement('div'); line.className = 'tc-line';
+    if(type === 'wifi'){
+      line.textContent = t('card_wifi_line').replace('{ssid}', cardValues.ssid);
+      card.appendChild(line);
+      if(cardValues.security !== 'nopass' && cardValues.password){
+        var pl = document.createElement('div'); pl.className = 'tc-line';
+        pl.textContent = t('card_wifi_pass').replace('{pass}', cardValues.password);
+        card.appendChild(pl);
+      }
+    } else {
+      var amount = parseAmount(cardValues.amount);
+      line.textContent = t('card_pix_line') + (amount ? ' · ' + formatBRL(amount) : '');
+      card.appendChild(line);
+    }
+    var hint = document.createElement('div'); hint.className = 'tc-hint';
+    hint.textContent = t('card_scan');
+    card.appendChild(hint);
+    sheet.appendChild(card);
+  }
+}
+$('cardType').addEventListener('change', function(){ renderCardFields(); renderCards(); });
+$('cardCopies').addEventListener('change', renderCards);
+function cardPayload(){
+  var type = $('cardType').value;
+  return type === 'wifi'
+    ? BUILDERS.wifi({ssid: cardValues.ssid, password: cardValues.password, security: cardValues.security})
+    : buildPix(cardValues);
+}
+$('cardPrint').addEventListener('click', function(){
+  var payload = cardPayload();
+  if(!payload){ toast(t('qr_empty')); return; }
+  var type = $('cardType').value;
+  var copies = parseInt($('cardCopies').value, 10);
+  var cols = copies >= 12 ? 3 : 2, rows = Math.ceil(copies / cols);
+  var W = 1748, H = 2480, margin = 80, gap = 44;
+  var sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
+  var ctx = sheet.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  var cw = (W - margin * 2 - gap * (cols - 1)) / cols;
+  var ch = (H - margin * 2 - gap * (rows - 1)) / rows;
+  var qrCanvas = document.createElement('canvas');
+  drawQr(qrCanvas, payload, {fg: '#0b3d3a', bg: '#ffffff', grad: false, grad2: '#0b3d3a', logo: null}, 720);
+  var title = cardValues.title.trim() ||
+    (type === 'wifi' ? cardValues.ssid : stripAccents(cardValues.name));
+  var lines = [];
+  if(type === 'wifi'){
+    lines.push(t('card_wifi_line').replace('{ssid}', cardValues.ssid));
+    if(cardValues.security !== 'nopass' && cardValues.password){
+      lines.push(t('card_wifi_pass').replace('{pass}', cardValues.password));
+    }
+  } else {
+    var amount = parseAmount(cardValues.amount);
+    lines.push(t('card_pix_line') + (amount ? ' \u00b7 ' + formatBRL(amount) : ''));
+  }
+  ctx.textAlign = 'center';
+  for(var i = 0; i < copies; i++){
+    var x = margin + (i % cols) * (cw + gap);
+    var y = margin + Math.floor(i / cols) * (ch + gap);
+    ctx.strokeStyle = '#9db8b3'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]);
+    roundRect(ctx, x, y, cw, ch, 36); ctx.stroke(); ctx.setLineDash([]);
+    var cy = y + 78;
+    ctx.fillStyle = '#10201e';
+    ctx.font = '700 ' + Math.min(58, cw / 9) + 'px sans-serif';
+    ctx.fillText(title, x + cw / 2, cy, cw - 60); cy += 52;
+    if(cardValues.sub.trim()){
+      ctx.fillStyle = '#54706c'; ctx.font = '400 38px sans-serif';
+      ctx.fillText(cardValues.sub.trim(), x + cw / 2, cy, cw - 60); cy += 30;
+    }
+    var qrSize = Math.min(cw - 170, ch - (cy - y) - 200);
+    ctx.drawImage(qrCanvas, x + (cw - qrSize) / 2, cy + 16, qrSize, qrSize);
+    cy += qrSize + 84;
+    ctx.fillStyle = '#10201e'; ctx.font = '600 42px sans-serif';
+    lines.forEach(function(line){
+      ctx.fillText(line, x + cw / 2, cy, cw - 60); cy += 56;
+    });
+    ctx.fillStyle = '#54706c'; ctx.font = '400 36px sans-serif';
+    ctx.fillText(t('card_scan'), x + cw / 2, cy, cw - 60);
+  }
+  downloadBlob(qrPdfBlob(sheet, 595, 842), 'bambuqr-cartoes.pdf');
+  toast(t('downloaded'));
+});
+
+/* ================= tabs & i18n apply ================= */
+function switchView(name){
+  document.querySelectorAll('#tabs .tab').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false');
+  });
+  document.querySelectorAll('.view').forEach(function(v){
+    v.classList.toggle('active', v.id === 'view-' + name);
+  });
+  if(name !== 'read') stopCamera();
+  if(name === 'history') renderHistory();
+}
+document.querySelectorAll('#tabs .tab').forEach(function(b){
+  b.addEventListener('click', function(){ switchView(b.dataset.view); });
+});
+$('brandBtn').addEventListener('click', function(){
+  switchView('create');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+function applyLang(newLang){
+  lang = newLang;
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+  document.querySelectorAll('.lang-switch button').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(function(el){
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+  document.querySelectorAll('#cardType option').forEach(function(op){
+    op.textContent = t(op.dataset.i18n);
+  });
+  renderTypeGrid();
+  renderForm();
+  renderCardFields();
+  renderCards();
+  renderHistory();
+  updateQr();
+  if($('pixResult').style.display !== 'none') decodePixInput();
+}
+document.querySelectorAll('.lang-switch button').forEach(function(b){
+  b.addEventListener('click', function(){
+    try{ localStorage.setItem('bambuqr-lang', b.dataset.lang); }catch(e){}
+    applyLang(b.dataset.lang);
+  });
+});
+
+/* ================= init ================= */
+applyLang(detectLang());
+</script>
+</body>
+</html>
