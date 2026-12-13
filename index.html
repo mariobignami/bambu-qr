@@ -66,7 +66,7 @@ header{
 @media (prefers-color-scheme:dark){.badge{color:var(--accent)}}
 
 .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:26px 0 22px}
-.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;min-height:42px;font-weight:600;font-size:.93rem;color:var(--muted)}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;min-height:42px;font-weight:600;font-size:.93rem;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center}
 .tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .view{display:none;padding-bottom:64px}
 .view.active{display:block}
@@ -106,7 +106,7 @@ textarea.ta:focus,input.in:focus,select.in:focus{border-color:var(--accent)}
 .type-btn{
   border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 6px 10px;
   display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:600;font-size:.82rem;color:var(--muted);
-  min-height:76px;box-shadow:var(--shadow);
+  min-height:76px;box-shadow:var(--shadow);text-decoration:none;
 }
 .type-btn svg{color:var(--accent)}
 .type-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
@@ -325,11 +325,11 @@ footer nav.fam-nav a.current{color:var(--ink);background:var(--accent-soft);bord
   </section>
 
   <nav class="tabs" id="tabs">
-    <button class="tab" data-view="create" aria-pressed="true" data-i18n="tab_create"></button>
-    <button class="tab" data-view="read" aria-pressed="false" data-i18n="tab_read"></button>
-    <button class="tab" data-view="pix" aria-pressed="false" data-i18n="tab_pix"></button>
-    <button class="tab" data-view="batch" aria-pressed="false" data-i18n="tab_batch"></button>
-    <button class="tab" data-view="cards" aria-pressed="false" data-i18n="tab_cards"></button>
+    <a class="tab" href="/qr/gerar-qr-code/" data-view="create" aria-pressed="true" data-i18n="tab_create"></a>
+    <a class="tab" href="/qr/ler-qr-code/" data-view="read" aria-pressed="false" data-i18n="tab_read"></a>
+    <a class="tab" href="/qr/decodificar-pix/" data-view="pix" aria-pressed="false" data-i18n="tab_pix"></a>
+    <a class="tab" href="/qr/qr-code-em-lote/" data-view="batch" aria-pressed="false" data-i18n="tab_batch"></a>
+    <a class="tab" href="/qr/plaquinha-pix/" data-view="cards" aria-pressed="false" data-i18n="tab_cards"></a>
     <button class="tab" data-view="history" aria-pressed="false" data-i18n="tab_history"></button>
   </nav>
 
@@ -552,6 +552,8 @@ footer nav.fam-nav a.current{color:var(--ink);background:var(--accent-soft);bord
 
 <div class="ad-slot"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5726177251340565" data-ad-format="auto" data-full-width-responsive="true"></ins>
 <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+
+<!-- bambu:seo-tool -->
 
 <footer>
   <div class="fam-title" data-i18n="family_badge"></div>
@@ -1260,12 +1262,12 @@ function curFields(){ return state.values[state.type]; }
 function renderTypeGrid(){
   var grid = $('typeGrid'); grid.innerHTML = '';
   TYPE_ORDER.forEach(function(type){
-    var b = document.createElement('button');
-    b.className = 'type-btn'; b.type = 'button';
+    var b = document.createElement('a');
+    b.className = 'type-btn'; b.href = '/qr/' + BAMBU_TOOL_SLUGS[type] + '/';
     b.setAttribute('aria-pressed', type === state.type ? 'true' : 'false');
     b.innerHTML = icon(type) + '<span>' + esc(t('type_' + type)) + '</span>';
-    b.addEventListener('click', function(){
-      state.type = type; renderTypeGrid(); renderForm(); updateQr();
+    b.addEventListener('click', function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return; e.preventDefault(); state.type = type; renderTypeGrid(); renderForm(); updateQr(); bambuPushTool(type);
     });
     grid.appendChild(b);
   });
@@ -1492,7 +1494,7 @@ function renderHistory(){
       state.style.fg = entry.style.fg; state.style.bg = entry.style.bg;
       state.style.grad = entry.style.grad; state.style.grad2 = entry.style.grad2;
       syncStyleInputs(); renderTypeGrid(); renderForm(); updateQr();
-      switchView('create');
+      switchView('create'); bambuPushTool(entry.type);
       window.scrollTo({top: 0, behavior: 'smooth'});
     });
     var png = document.createElement('button'); png.className = 'btn'; png.textContent = t('hist_png');
@@ -1627,7 +1629,7 @@ $('readInput').addEventListener('change', function(){
 $('readCopy').addEventListener('click', function(){ if(lastRead) copyText(lastRead, this); });
 $('readPix').addEventListener('click', function(){
   $('pixInput').value = lastRead;
-  switchView('pix');
+  switchView('pix'); bambuPushTool('pix-decoder');
   decodePixInput();
 });
 $('readAgain').addEventListener('click', function(){
@@ -1679,7 +1681,7 @@ $('pixToQr').addEventListener('click', function(){
   state.type = 'link';
   state.values.link = {content: raw};
   renderTypeGrid(); renderForm(); updateQr();
-  switchView('create');
+  switchView('create'); bambuPushTool('link');
   window.scrollTo({top: 0, behavior: 'smooth'});
 });
 
@@ -1927,10 +1929,16 @@ function switchView(name){
   if(name === 'history') renderHistory();
 }
 document.querySelectorAll('#tabs .tab').forEach(function(b){
-  b.addEventListener('click', function(){ switchView(b.dataset.view); });
+  b.addEventListener('click', function(e){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return; e.preventDefault(); switchView(b.dataset.view);
+    var toolId = b.dataset.view === 'create' ? state.type
+      : b.dataset.view === 'pix' ? 'pix-decoder'
+      : b.dataset.view === 'history' ? null : b.dataset.view;
+    if(toolId) bambuPushTool(toolId);
+  });
 });
 $('brandBtn').addEventListener('click', function(){
-  switchView('create');
+  switchView('create'); bambuPushTool(state.type);
   window.scrollTo({top: 0, behavior: 'smooth'});
 });
 function applyLang(newLang){
@@ -1966,8 +1974,42 @@ document.querySelectorAll('.lang-switch button').forEach(function(b){
   });
 });
 
+/* ---------- páginas por ferramenta (Portal Bambu) ---------- */
+var BAMBU_TOOL_SLUGS={"link":"gerar-qr-code","pix":"qr-code-pix","wifi":"qr-code-wifi","whats":"qr-code-whatsapp","vcard":"qr-code-cartao-de-visita","email":"qr-code-email","phone":"qr-code-telefone","geo":"qr-code-localizacao","event":"qr-code-evento","social":"qr-code-redes-sociais","read":"ler-qr-code","batch":"qr-code-em-lote","cards":"plaquinha-pix","pix-decoder":"decodificar-pix"};
+var BAMBU_SLUG_TOOLS={}; Object.keys(BAMBU_TOOL_SLUGS).forEach(function(k){BAMBU_SLUG_TOOLS[BAMBU_TOOL_SLUGS[k]]=k;});
+var BAMBU_HOME_TITLE=document.title;
+function bambuToolFromUrl(){
+  if(window.__BAMBU_INITIAL_TOOL__&&BAMBU_TOOL_SLUGS[window.__BAMBU_INITIAL_TOOL__])return window.__BAMBU_INITIAL_TOOL__;
+  var m=location.pathname.match(/\/qr\/([^\/]+)\/?$/);
+  return m&&BAMBU_SLUG_TOOLS[m[1]]?BAMBU_SLUG_TOOLS[m[1]]:null;
+}
+function bambuToolTitle(id){
+  var label = id === 'read' ? t('tab_read') : id === 'batch' ? t('tab_batch')
+    : id === 'cards' ? t('tab_cards') : id === 'pix-decoder' ? t('pixdec_title')
+    : t('type_' + id);
+  return label + " online grátis | BambuQR";
+}
+function bambuPushTool(id){
+  var slug=BAMBU_TOOL_SLUGS[id]; if(!slug)return;
+  if(location.pathname!==("/qr/"+slug+"/"))history.pushState({bambuTool:id},"","/qr/"+slug+"/"+location.search);
+  document.title=bambuToolTitle(id);
+}
+function bambuOpenTool(id){
+  if(id === 'read' || id === 'batch' || id === 'cards'){ switchView(id); }
+  else if(id === 'pix-decoder'){ switchView('pix'); }
+  else { state.type = id; switchView('create'); renderTypeGrid(); renderForm(); updateQr(); }
+  var createTab = document.querySelector('#tabs .tab[data-view="create"]');
+  if(createTab) createTab.href = '/qr/' + BAMBU_TOOL_SLUGS[state.type] + '/';
+}
+window.addEventListener("popstate",function(e){
+  var id=(e.state&&e.state.bambuTool)||bambuToolFromUrl()||'link';
+  bambuOpenTool(id);
+  document.title=id?bambuToolTitle(id):BAMBU_HOME_TITLE;
+});
+
 /* ================= init ================= */
 applyLang(detectLang());
+var bambuInitTool=bambuToolFromUrl(); if(bambuInitTool)bambuOpenTool(bambuInitTool);
 </script>
 </body>
 </html>
