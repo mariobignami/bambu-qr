@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="google-adsense-account" content="ca-pub-5726177251340565">
 <meta name="description" content="BambuQR — free QR Code generator and reader that runs entirely in your browser: Pix (BR Code), Wi-Fi, WhatsApp, vCard, links, batch generation, printable table cards and a Pix copy-and-paste decoder. Static codes that never expire.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2245%22%20height%3D%2245%22%20rx%3D%2212%22%20fill%3D%22%23074f52%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%227%22%20width%3D%226%22%20height%3D%2234%22%20rx%3D%223%22%20fill%3D%22%237ee2c8%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2217.5%22%20width%3D%226%22%20height%3D%222.4%22%20fill%3D%22%23074f52%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2228.5%22%20width%3D%226%22%20height%3D%222.4%22%20fill%3D%22%23074f52%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2210%22%20width%3D%229%22%20height%3D%229%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.6%22%2F%3E%3Crect%20x%3D%2222.2%22%20y%3D%2213.2%22%20width%3D%222.6%22%20height%3D%222.6%22%20fill%3D%22%23ffd166%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2210%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2223%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2223%22%20width%3D%209%22%20height%3D%209%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.6%22%2F%3E%3Crect%20x%3D%2231.2%20%22%20y%3D%2226.2%22%20width%3D%222.6%22%20height%3D%222.6%22%20fill%3D%22%23ffd166%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2234%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%237ee2c8%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2236%22%20width%3D%205%22%20height%3D%205%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
 <title>BambuQR</title>
@@ -45,7 +46,7 @@ header{
   position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
 }
-.header-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.header-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;letter-spacing:-.01em;background:none;border:0;padding:4px 0;color:var(--ink)}
 .brand .qr{color:var(--accent)}
 .brand svg{flex:none}
@@ -188,6 +189,16 @@ table.kv td{word-break:break-all}
 
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.88rem;text-align:center}
 footer a{color:var(--accent);font-weight:600;text-decoration:none;padding:6px 2px;display:inline-block}
+.family-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;min-height:36px;white-space:nowrap}
+.family-badge:hover{color:var(--accent);border-color:var(--accent)}
+.family-badge svg{flex:none}
+.ad-slot{max-width:1080px;margin:0 auto;padding:0 20px}
+.ad-slot ins{display:block}
+.ad-slot ins[data-ad-status="unfilled"]{display:none !important}
+footer .fam-title{font-weight:700;color:var(--ink);margin-bottom:10px}
+footer nav.fam-nav{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;max-width:920px;margin:0 auto 14px;padding:0 16px}
+footer nav.fam-nav a{padding:6px 2px}
+footer nav.fam-nav a.current{color:var(--ink);background:var(--accent-soft);border-radius:999px;padding:6px 12px}
 .toast{
   position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 20px;font-weight:600;font-size:.9rem;
@@ -196,7 +207,7 @@ footer a{color:var(--accent);font-weight:600;text-decoration:none;padding:6px 2p
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media print{
-  header,.hero,.tabs,footer,.no-print{display:none !important}
+  header,.hero,.tabs,footer,.no-print,.ad-slot{display:none !important}
   body{background:#fff;padding:0}
   .view{display:none !important;padding:0}
   #view-cards{display:block !important}
@@ -206,10 +217,8 @@ footer a{color:var(--accent);font-weight:600;text-decoration:none;padding:6px 2p
   @page{size:A4;margin:12mm}
 }
 </style>
-<!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3XKNFJ2JWL"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3XKNFJ2JWL');</script>
-<!-- Google AdSense -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5726177251340565" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -219,6 +228,7 @@ footer a{color:var(--accent);font-weight:600;text-decoration:none;padding:6px 2p
       <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#074f52"/><rect x="7" y="7" width="6" height="34" rx="3" fill="#7ee2c8"/><rect x="7" y="17.5" width="6" height="2.4" fill="#074f52"/><rect x="7" y="28.5" width="6" height="2.4" fill="#074f52"/><rect x="19" y="10" width="9" height="9" rx="2" fill="none" stroke="#ffffff" stroke-width="2.6"/><rect x="22.2" y="13.2" width="2.6" height="2.6" fill="#ffd166"/><rect x="32" y="10" width="5" height="5" fill="#ffffff"/><rect x="19" y="23" width="5" height="5" fill="#ffffff"/><rect x="28" y="23" width="9" height="9" rx="2" fill="none" stroke="#ffffff" stroke-width="2.6"/><rect x="31.2" y="26.2" width="2.6" height="2.6" fill="#ffd166"/><rect x="19" y="34" width="5" height="5" fill="#7ee2c8"/><rect x="36" y="36" width="5" height="5" fill="#ffffff"/></svg>
       <span>Bambu<span class="qr">QR</span></span>
     </button>
+    <a class="family-badge" href="https://mariobignami.github.io/" target="_blank" rel="noopener"><svg width="11" height="16" viewBox="0 0 12 18" aria-hidden="true"><rect x="3" y="0" width="6" height="18" rx="3" fill="#2e9e6b"/><rect x="3" y="5.4" width="6" height="1.6" fill="var(--surface)"/><rect x="3" y="11.4" width="6" height="1.6" fill="var(--surface)"/></svg><span data-i18n="family_badge"></span></a>
     <div class="header-spacer"></div>
     <div class="lang-switch" role="group" aria-label="Language">
       <button data-lang="pt" aria-pressed="true">PT</button>
@@ -466,13 +476,27 @@ footer a{color:var(--accent);font-weight:600;text-decoration:none;padding:6px 2p
   </section>
 </div>
 
+<div class="ad-slot"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5726177251340565" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+
 <footer>
-  <div data-i18n="footer_note"></div>
-  <div style="margin-top:8px">
-    <a href="https://mariobignami.github.io/bambupdf/" target="_blank" rel="noopener">BambuPDF</a> ·
-    <a href="https://mariobignami.github.io/bambu-dev/" target="_blank" rel="noopener">BambuDev</a> ·
+  <div class="fam-title" data-i18n="family_badge"></div>
+  <nav class="fam-nav" aria-label="Bambu">
+    <a href="https://mariobignami.github.io/" target="_blank" rel="noopener" data-i18n="portal_label"></a>
+    <a href="https://mariobignami.github.io/bambupdf/" target="_blank" rel="noopener">BambuPDF</a>
+    <a href="https://mariobignami.github.io/bambu-video/" target="_blank" rel="noopener">BambuVídeo</a>
+    <a href="https://mariobignami.github.io/bambu-audio/" target="_blank" rel="noopener">BambuÁudio</a>
+    <a href="https://mariobignami.github.io/bambu-foto/" target="_blank" rel="noopener">BambuFoto</a>
+    <a href="https://mariobignami.github.io/bambu-qr/" target="_blank" rel="noopener" class="current" aria-current="page">BambuQR</a>
+    <a href="https://mariobignami.github.io/bambu-curriculo/" target="_blank" rel="noopener">BambuCurrículo</a>
     <a href="https://mariobignami.github.io/bambu-calc/" target="_blank" rel="noopener">BambuCalc</a>
-  </div>
+    <a href="https://mariobignami.github.io/bambu-dev/" target="_blank" rel="noopener">BambuDev</a>
+    <a href="https://mariobignami.github.io/bambu-negocio/" target="_blank" rel="noopener">BambuNegócio</a>
+    <a href="https://mariobignami.github.io/bambu-texto/" target="_blank" rel="noopener">BambuTexto</a>
+    <a href="https://mariobignami.github.io/bambu-moeda/" target="_blank" rel="noopener">BambuMoeda</a>
+    <a href="https://mariobignami.github.io/fipefacil/" target="_blank" rel="noopener">FipeFácil</a>
+  </nav>
+  <div data-i18n="footer_note"></div>
 </footer>
 <div class="toast" id="toast"></div>
 
@@ -574,6 +598,7 @@ pt:{
   hist_clear:'Apagar tudo', hist_empty:'Nada por aqui ainda. Gere um código e toque em "Salvar no histórico" ou baixe o arquivo.',
   hist_open:'Reabrir', hist_png:'Baixar PNG', hist_delete:'Apagar',
   hist_cleared:'Histórico apagado',
+  family_badge:'Família Bambu', portal_label:'Portal Bambu',
   footer_note:'BambuQR — códigos estáticos, gerados e lidos no seu navegador. Nenhum dado é enviado para servidor.'
 },
 en:{
@@ -660,6 +685,7 @@ en:{
   hist_clear:'Delete all', hist_empty:'Nothing here yet. Generate a code and tap "Save to history" or download the file.',
   hist_open:'Reopen', hist_png:'Download PNG', hist_delete:'Delete',
   hist_cleared:'History cleared',
+  family_badge:'Bambu Family', portal_label:'Bambu Portal',
   footer_note:'BambuQR — static codes, generated and scanned in your browser. No data is sent to any server.'
 },
 es:{
@@ -746,6 +772,7 @@ es:{
   hist_clear:'Borrar todo', hist_empty:'Nada por aquí todavía. Genera un código y toca "Guardar en el historial" o descarga el archivo.',
   hist_open:'Reabrir', hist_png:'Descargar PNG', hist_delete:'Borrar',
   hist_cleared:'Historial borrado',
+  family_badge:'Familia Bambú', portal_label:'Portal Bambú',
   footer_note:'BambuQR — códigos estáticos, generados y leídos en tu navegador. Ningún dato se envía a un servidor.'
 }};
 var lang = 'pt';
